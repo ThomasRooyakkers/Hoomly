@@ -131,7 +131,7 @@ final class SignedInProvider extends $NotifierProvider<SignedIn, bool> {
   }
 }
 
-String _$signedInHash() => r'd1e445b32e3a458ebb1d30f629ae8d90b386faad';
+String _$signedInHash() => r'4bdc6ba05269aa62f98ce7eb382811dd46c35d2f';
 
 /// Whether a user is signed in. Follows sign-in and sign-out.
 

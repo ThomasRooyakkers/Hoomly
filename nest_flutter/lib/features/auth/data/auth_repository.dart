@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:nest_client/nest_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -7,6 +9,7 @@ import '../../../core/backend/live_sync.dart';
 import '../../../core/backend/nest_client.dart';
 import '../../../core/database/nest_database.dart';
 import '../../../core/notifications/push_messaging.dart';
+import '../../../core/session/kept_changes.dart';
 import 'social_sign_in_repository.dart';
 
 part 'auth_repository.g.dart';
@@ -46,9 +49,32 @@ class AuthRepository {
   /// Signs out and removes the cached data, so the next user of the device
   /// sees nothing of this one.
   Future<void> signOut() async {
-    await forgetPushToken(_client, _db);
-    await _client.auth.signOutDevice();
-    await _forgetLocalData();
+    _signingOut = true;
+    try {
+      await forgetPushToken(_client, _db);
+      await _client.auth.signOutDevice();
+      await _forgetLocalData();
+    } finally {
+      _signingOut = false;
+    }
+  }
+
+  var _signingOut = false;
+  Future<void>? _ending;
+
+  /// Called when this device stopped being signed in. Unless the user signed
+  /// out on purpose, the sign-in ended by itself (refresh token expired or
+  /// revoked): the cache is cleared but changes not yet sent are kept for
+  /// when the same user signs in again ([KeptChanges], NEST-57). Calls
+  /// made while this runs share it.
+  Future<void> signInEnded() {
+    if (_signingOut) return Future.value();
+    return _ending ??= _endedByItself().whenComplete(() => _ending = null);
+  }
+
+  Future<void> _endedByItself() async {
+    await SocialSignInRepository.signOutGoogle();
+    await KeptChanges(_db).keepAndForget();
   }
 
   Future<bool>? _checking;
@@ -69,7 +95,7 @@ class AuthRepository {
       return true;
     }
     if (isSignedIn) return true;
-    await _forgetLocalData();
+    await signInEnded();
     return false;
   }
 
@@ -111,8 +137,16 @@ SignInCheck signInCheck(Ref ref) =>
 class SignedIn extends _$SignedIn {
   @override
   bool build() {
-    final changes = ref.watch(authRepositoryProvider).authChanges;
-    void listener() => state = changes.value != null;
+    final auth = ref.watch(authRepositoryProvider);
+    final changes = auth.authChanges;
+    void listener() {
+      final signedIn = changes.value != null;
+      // The client also signs out by itself when the server refuses a
+      // refresh; keep the unsent changes then too.
+      if (state && !signedIn) unawaited(auth.signInEnded());
+      state = signedIn;
+    }
+
     changes.addListener(listener);
     ref.onDispose(() => changes.removeListener(listener));
     return changes.value != null;

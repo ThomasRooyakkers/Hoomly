@@ -5,7 +5,6 @@ import 'package:nest_shared/nest_shared.dart';
 import '../core/backend/error_messages.dart';
 import '../core/household/household_repository.dart';
 import '../core/widgets/centered_form.dart';
-import '../features/auth/data/auth_repository.dart';
 import '../features/settings/data/profile_repository.dart';
 import '../l10n/app_localizations.dart';
 import 'app_gate.dart';
@@ -42,10 +41,6 @@ class StartScreen extends ConsumerWidget {
                 ref.invalidate(myHouseholdsProvider);
               },
               child: Text(shared.retry),
-            ),
-            TextButton(
-              onPressed: () => ref.read(authRepositoryProvider).signOut(),
-              child: Text(l10n.signOut),
             ),
           ] else
             Center(

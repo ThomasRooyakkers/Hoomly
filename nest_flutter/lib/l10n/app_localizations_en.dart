@@ -406,6 +406,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingEditItem => 'Edit item';
 
   @override
+  String get keptChangesNotice =>
+      'You were signed out. Changes that were not sent yet are kept and will be sent when you sign in again.';
+
+  @override
+  String get sessionOffline =>
+      'Offline. Showing your last saved data; Hoomly refreshes when you\'re back online.';
+
+  @override
   String get shoppingOffline =>
       'Offline. Your changes are saved and sent when you\'re back online.';
 

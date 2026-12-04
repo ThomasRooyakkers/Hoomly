@@ -279,6 +279,7 @@ Future<ProviderContainer> pumpNestApp(
   NestUser? user,
   FakeProfileRepository? profile,
   List<MyHousehold>? households,
+  FakeHouseholdRepository? householdRepository,
   List<HouseholdMember> members = const [],
   Locale? deviceLocale,
   double textScale = 1,
@@ -336,10 +337,11 @@ Future<ProviderContainer> pumpNestApp(
         profile ?? FakeProfileRepository(user ?? testUser()),
       ),
       householdRepositoryProvider.overrideWithValue(
-        FakeHouseholdRepository(
-          households ?? [myHousehold(1, 'Home', MembershipRole.owner)],
-          memberList: members,
-        ),
+        householdRepository ??
+            FakeHouseholdRepository(
+              households ?? [myHousehold(1, 'Home', MembershipRole.owner)],
+              memberList: members,
+            ),
       ),
       serverHealthRepositoryProvider.overrideWithValue(
         health ?? FakeHealthRepository(),

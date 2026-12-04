@@ -824,6 +824,18 @@ abstract class AppLocalizations {
   /// **'Edit item'**
   String get shoppingEditItem;
 
+  /// Sign-in screen notice after a sign-in ended by itself while changes were still waiting to be sent.
+  ///
+  /// In en, this message translates to:
+  /// **'You were signed out. Changes that were not sent yet are kept and will be sent when you sign in again.'**
+  String get keptChangesNotice;
+
+  /// Notice above the main screens while the profile and households come from the cache because the server cannot be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline. Showing your last saved data; Hoomly refreshes when you\'re back online.'**
+  String get sessionOffline;
+
   /// Banner when the shopping list cannot reach the server.
   ///
   /// In en, this message translates to:

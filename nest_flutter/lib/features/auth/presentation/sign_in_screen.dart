@@ -15,6 +15,7 @@ import '../../../core/backend/error_messages.dart';
 import '../../../core/widgets/centered_form.dart';
 import '../../../core/widgets/language_picker.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/session/kept_changes.dart';
 import '../data/auth_repository.dart';
 import 'social_sign_in_buttons.dart';
 
@@ -100,6 +101,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ),
               ),
               const SizedBox(height: NestSpacing.screen),
+              if ((ref.watch(keptChangesCountProvider).value ?? 0) > 0) ...[
+                NestNotice(l10n.keptChangesNotice),
+                const SizedBox(height: NestSpacing.gap),
+              ],
               NestCard(
                 child: AutofillGroup(
                   child: Column(

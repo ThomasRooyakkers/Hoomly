@@ -530,6 +530,14 @@
   "@shoppingEditItem": {
     "description": "Long-press hint on a tile and title of the item sheet."
   },
+  "keptChangesNotice": "You were signed out. Changes that were not sent yet are kept and will be sent when you sign in again.",
+  "@keptChangesNotice": {
+    "description": "Sign-in screen notice after a sign-in ended by itself while changes were still waiting to be sent."
+  },
+  "sessionOffline": "Offline. Showing your last saved data; Hoomly refreshes when you're back online.",
+  "@sessionOffline": {
+    "description": "Notice above the main screens while the profile and households come from the cache because the server cannot be reached."
+  },
   "shoppingOffline": "Offline. Your changes are saved and sent when you're back online.",
   "@shoppingOffline": {
     "description": "Banner when the shopping list cannot reach the server."

@@ -2,6 +2,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nest_client/nest_client.dart';
 import 'package:nest_flutter/core/database/nest_database.dart';
+import 'package:nest_flutter/core/session/kept_changes.dart';
+import 'package:nest_flutter/core/session/session_cache.dart';
 import 'package:nest_flutter/features/shopping_list/data/shopping_repository.dart';
 
 import 'support/fake_shopping_server.dart';
@@ -252,5 +254,44 @@ void main() {
     expect(await db.readValue('household.selected'), isNull);
     // The device's own settings, such as the chosen server, stay.
     expect(await db.readValue('device.server'), '{}');
+  });
+
+  test('items added offline are still sent after the sign-in ended by '
+      'itself and the same user signed in again (NEST-57)', () async {
+    await SessionCache(db).writeUser(
+      NestUser(
+        id: 7,
+        authUserId: UuidValue.fromString(
+          '0190f0a0-0000-7000-8000-000000000007',
+        ),
+        name: 'Thomas',
+        locale: 'en',
+      ),
+    );
+    server.online = false;
+    await repository.addItem(
+      householdId,
+      listId: list.id!,
+      catalogItem: milk,
+      name: 'Milk',
+      addedById: 7,
+    );
+    await repository.setStatus(
+      householdId,
+      (await cachedItems()).single,
+      ShoppingItemStatus.recent,
+    );
+
+    final kept = KeptChanges(db);
+    await kept.keepAndForget();
+    expect(await cachedItems(), isEmpty, reason: 'the cache is cleared');
+    await kept.settle(7);
+
+    server.online = true;
+    await repository.refresh(householdId);
+    final sent = server.items.single;
+    expect(sent.name, 'Milk');
+    expect(sent.status, ShoppingItemStatus.recent);
+    expect(await pending(), 0);
   });
 }
