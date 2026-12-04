@@ -1,4 +1,6 @@
 import 'package:nest_server/src/auth/jwt_refresh_endpoint.dart';
+import 'package:nest_server/src/auth/refresh_log.dart';
+import 'package:nest_server/src/services/nest_logging.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 import 'package:test/test.dart';
 
@@ -69,6 +71,48 @@ void main() {
         throwsA(isA<RefreshTokenMalformedException>()),
       );
       expect(JwtRefreshEndpoint.grace.length, 0);
+    });
+
+    test('every refresh call is stored in the session log', () {
+      expect(NestLogging.refreshOverride.endpoint, 'jwtRefresh');
+      expect(NestLogging.refreshOverride.method, 'refreshAccessToken');
+      expect(NestLogging.refreshOverride.logSettings.logAllSessions, isTrue);
+    });
+
+    test('the log id of a refresh token matches Serverpod\'s parser', () async {
+      final token = await signIn();
+      final success = await refresh(token);
+      expect(
+        RefreshLog.tokenId(success.refreshToken!),
+        success.jwtRefreshTokenId,
+      );
+      expect(RefreshLog.tokenId('not-a-token'), isNull);
+    });
+
+    test('when refreshing, then one line with token id, user and outcome '
+        'is logged, without the token', () async {
+      final messages = <String>[];
+      RefreshLog.onWrite = (line, _) => messages.add(line);
+      addTearDown(() => RefreshLog.onWrite = null);
+
+      final token = await signIn();
+      final first = await refresh(token);
+      await refresh(token); // grace hit
+      JwtRefreshEndpoint.grace.clear();
+      await expectLater(refresh(token), throwsA(anything));
+
+      final id = first.jwtRefreshTokenId.uuid;
+      final user = first.authUserId.uuid;
+      expect(messages, [
+        startsWith('Token refresh: outcome=ok token=$id user=$user'),
+        startsWith('Token refresh: outcome=grace-hit token=$id user=$user'),
+        startsWith(
+          'Token refresh: outcome=invalid-secret token=$id user=$user',
+        ),
+      ]);
+      for (final secret in token.split(':').skip(2)) {
+        expect(messages.join(), isNot(contains(secret)));
+      }
     });
   });
 }

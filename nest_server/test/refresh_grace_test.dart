@@ -63,4 +63,12 @@ void main() {
     await grace.run('b', refresh);
     expect(grace.length, 1);
   });
+
+  test('remembers tells whether run would reuse a result', () async {
+    expect(grace.remembers('a'), isFalse);
+    await grace.run('a', refresh);
+    expect(grace.remembers('a'), isTrue);
+    now = now.add(const Duration(seconds: 60));
+    expect(grace.remembers('a'), isFalse);
+  });
 }

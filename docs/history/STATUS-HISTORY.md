@@ -7,6 +7,24 @@ work is finished; search this file rather than reading it whole.
 
 ## Log
 
+**NEST-54: every token refresh is logged (2026-12-04, server, not yet
+deployed).** `JwtRefreshEndpoint` writes one line per refresh call through
+`RefreshLog` (`lib/src/auth/refresh_log.dart`): `Token refresh:
+outcome=<ok|grace-hit|expired|invalid-secret|not-found|malformed|error>
+token=<refresh token id> user=<auth user id> ms=<duration>` (`via=cookie` for
+the admin portal), info for success and warning for refusals. The refresh
+token id stays the same for a signed-in device while its secret rotates, so
+filtering the Logs page on `jwtRefresh` shows a device's chain. The user
+comes from the refresh token row, read before the refresh because a refused
+token's row is deleted; only the call that really refreshes reads it (grace
+hits take it from the result). The token and its secrets are never logged.
+`NestLogging` stores every `jwtRefresh.refreshAccessToken` session (a log
+settings override; otherwise only failed and slow calls are kept). The id is
+parsed by our own `RefreshLog.tokenId` because Serverpod's parser is
+internal; a test checks it against `AuthSuccess.jwtRefreshTokenId`. Tests:
+the outcome lines for ok, grace hit and a refused reuse, no secrets in them,
+the override; all 523 server tests pass.
+
 **NEST-53 and NEST-55: token refresh survives poor networks; refresh tokens
 last 90 days (2026-12-04, server, not yet deployed).** Part of NEST-52.
 `JwtRefreshEndpoint` now overrides `refreshAccessToken`: the same refresh

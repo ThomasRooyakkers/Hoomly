@@ -32,13 +32,19 @@ class RefreshGrace<T> {
   /// Forgets every remembered refresh; for tests.
   void clear() => _entries.clear();
 
+  /// Whether [run] would reuse an earlier result for [refreshToken].
+  bool remembers(String refreshToken) {
+    _dropExpired(_clock());
+    return _entries.containsKey(_key(refreshToken));
+  }
+
   /// Returns the result of [refresh] for [refreshToken], reusing the result
   /// of an earlier call with the same token within [window].
   Future<T> run(String refreshToken, Future<T> Function() refresh) {
     final now = _clock();
-    _entries.removeWhere((_, e) => now.difference(e.at) >= window);
+    _dropExpired(now);
 
-    final key = sha256.convert(utf8.encode(refreshToken)).toString();
+    final key = _key(refreshToken);
     final known = _entries[key];
     if (known != null) return known.result;
 
@@ -53,4 +59,10 @@ class RefreshGrace<T> {
     );
     return result;
   }
+
+  void _dropExpired(DateTime now) =>
+      _entries.removeWhere((_, e) => now.difference(e.at) >= window);
+
+  static String _key(String refreshToken) =>
+      sha256.convert(utf8.encode(refreshToken)).toString();
 }

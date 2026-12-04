@@ -389,7 +389,8 @@ class EndpointGoogleIdp extends _iaic.EndpointGoogleIdpBase {
 /// is made available on the server and enables automatic token refresh on the client.
 ///
 /// The same refresh token presented again within a minute gets the same
-/// result instead of signing the user out (`RefreshGrace`, NEST-53).
+/// result instead of signing the user out (`RefreshGrace`, NEST-53). Every
+/// refresh writes one log line with its outcome (`RefreshLog`, NEST-54).
 /// {@category Endpoint}
 class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
   EndpointJwtRefresh(_isc.EndpointCaller caller) : super(caller);

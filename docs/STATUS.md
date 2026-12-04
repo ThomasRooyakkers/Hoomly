@@ -17,8 +17,9 @@ The backlog is in Jira (`docs/JIRA.md`).
   `UPTIME_PING_URL` is not set (needs Thomas's healthchecks.io account).
   Tunnel on http2 since 2026-11-25 (QUIC kept dropping: timeouts).
   Access tokens last 1 h (0.21.3) to cut refresh-token sign-outs; the
-  lasting fix (60 s refresh grace, NEST-53) and 90-day refresh tokens
-  (NEST-55) are built and tested, not yet released or deployed.
+  lasting fix (60 s refresh grace, NEST-53), 90-day refresh tokens
+  (NEST-55) and a log line per refresh (NEST-54) are built and tested on
+  branch `claude/nest-52-server`, not yet released or deployed.
 - **App Store:** 1.0 is live (Ready for Distribution). Version 1.1 created
   2026-11-09 with What's New in English and Dutch, description says
   Hoomly; build 1.1.0 (2) uploaded and selected. Thomas still has to click
