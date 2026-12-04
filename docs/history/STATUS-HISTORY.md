@@ -7,6 +7,27 @@ work is finished; search this file rather than reading it whole.
 
 ## Log
 
+**NEST-53 and NEST-55: token refresh survives poor networks; refresh tokens
+last 90 days (2026-12-04, server, not yet deployed).** Part of NEST-52.
+`JwtRefreshEndpoint` now overrides `refreshAccessToken`: the same refresh
+token sent again within 60 seconds gets the same result (`RefreshGrace` in
+`lib/src/auth/refresh_grace.dart`) instead of Serverpod's reuse revocation
+(`RefreshTokenInvalidSecretException`, which deleted the sign-in). It covers
+a refresh whose reply was lost and the app's retry, and two refreshes that
+cross (the second waits for the first). Tokens are kept only as a SHA-256
+hash, in memory (one server process; a restart only loses the window);
+failures are not remembered; the admin portal's cookie refresh is unchanged.
+New direct dependency `crypto` 3.0.8 (approved by Thomas 2026-12-04; it was
+already in the lock file). NEST-55: Thomas decided on a 90-day refresh token
+lifetime (was Serverpod's 14 days, counted from last use);
+`TokenLifetimes` in `lib/src/auth/token_lifetimes.dart` holds both lifetimes
+and `AdminUsersEndpoint.sessionLifetime` uses the same value for "expired
+devices". Tests: `test/refresh_grace_test.dart` (6) and
+`test/integration/jwt_refresh_test.dart` (4: lost reply and retry, crossing
+refreshes, refused after the window, failure not cached); all 519 server
+tests pass. Still to do: release and deploy to the Pi, then a week of logs
+without `RefreshTokenInvalidSecretException` (NEST-52).
+
 **Server 0.21.3 deployed (2026-11-25): access tokens last one hour.** Quick
 relief for the refresh-token sign-outs below: `JwtConfigFromPasswords` gets
 `accessTokenLifetime: 1 h` instead of Serverpod's 10 min, so the app rotates

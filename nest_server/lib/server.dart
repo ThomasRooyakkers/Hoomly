@@ -5,6 +5,7 @@ import 'package:serverpod_auth_idp_server/providers/apple.dart';
 import 'package:serverpod_auth_idp_server/providers/email.dart';
 import 'package:serverpod_auth_idp_server/providers/google.dart';
 
+import 'src/auth/token_lifetimes.dart';
 import 'src/generated/serverpod.dart';
 import 'src/services/admin_alerts.dart';
 import 'src/services/built_in_catalog.dart';
@@ -59,12 +60,15 @@ Future<Serverpod> createServerpod(
   // and the identity providers will be the authentication options available for users.
   pod.initializeAuthServices(
     tokenManagerBuilders: [
-      // Use JWT for authentication keys towards the server.
-      // One hour instead of Serverpod's 10 minutes: every refresh rotates
-      // the refresh token, and a refresh whose reply is lost (bad network,
-      // app suspended) signs the user out, so refresh less often. Disabled
-      // users are still refused on every request (`NestUsers.require`).
-      JwtConfigFromPasswords(accessTokenLifetime: const Duration(hours: 1)),
+      // Use JWT for authentication keys towards the server. Lifetimes: see
+      // [TokenLifetimes]. A refresh whose reply was lost (bad network, app
+      // suspended) used to sign the user out, because Serverpod treats the
+      // retried, already rotated refresh token as stolen; the refresh
+      // endpoint now gives the same answer for a minute (`RefreshGrace`).
+      JwtConfigFromPasswords(
+        accessTokenLifetime: TokenLifetimes.access,
+        refreshTokenLifetime: TokenLifetimes.refresh,
+      ),
     ],
     identityProviderBuilders: [
       // Email/password sign-in. Codes are emailed through Resend when a

@@ -1,14 +1,15 @@
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 
+import '../../auth/token_lifetimes.dart';
 import '../../generated/protocol.dart';
 import '../../services/admin_guard.dart';
 
 /// User management for the admin portal. Metadata only.
 class AdminUsersEndpoint extends Endpoint {
   /// A signed-in device whose refresh token was not used for this long has
-  /// expired (the auth module's default refresh token lifetime).
-  static const sessionLifetime = Duration(days: 14);
+  /// expired.
+  static const sessionLifetime = TokenLifetimes.refresh;
 
   /// All users with their email and number of households.
   Future<List<AdminUserSummary>> list(Session session) async {
