@@ -408,6 +408,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get shoppingEditItem => 'Item bewerken';
 
   @override
+  String get sessionOffline =>
+      'Offline. Je laatst bewaarde gegevens worden getoond; Hoomly ververst zodra je weer online bent.';
+
+  @override
   String get shoppingOffline =>
       'Offline. Je wijzigingen worden bewaard en verstuurd zodra je weer online bent.';
 

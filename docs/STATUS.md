@@ -81,6 +81,10 @@ The backlog is in Jira (`docs/JIRA.md`).
 - **Open bug:** Google sign-in fails on Thomas's old Android phone ("Something
   went wrong", never reaches the server); cause not confirmed.
 
+- **NEST-56 (2026-12-04):** the app opens offline from a cached profile and
+  households, with an offline notice; needs a new app build and an iPhone
+  check with Network Link Conditioner.
+
 Details for every item: `docs/history/STATUS-HISTORY.md`.
 
 ## Next

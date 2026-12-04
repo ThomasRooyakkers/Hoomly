@@ -11,6 +11,7 @@ import 'package:nest_shared/nest_shared.dart';
 import '../core/backend/server_health_repository.dart';
 import '../core/household/household_repository.dart';
 import '../core/server/server_compatibility.dart';
+import '../core/session/session_cache.dart';
 import '../features/seasonal/domain/seasonal_logic.dart';
 import '../features/seasonal/presentation/seasonal_decor.dart';
 import '../features/seasonal/presentation/seasonal_providers.dart';
@@ -102,7 +103,10 @@ class NestShell extends ConsumerWidget {
       },
       child: Scaffold(
         extendBody: true,
-        body: shell,
+        body: _OfflineNoticeFrame(
+          shown: ref.watch(sessionOfflineProvider),
+          child: shell,
+        ),
         bottomNavigationBar: _TabBar(
           theme: ref.watch(seasonalThemeProvider(_today(ref))),
           tabs: tabs,
@@ -114,6 +118,46 @@ class NestShell extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Shows a small notice above the main screens while the profile and
+/// households come from the cache because the server cannot be reached.
+class _OfflineNoticeFrame extends StatelessWidget {
+  const _OfflineNoticeFrame({required this.shown, required this.child});
+
+  final bool shown;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    // The structure stays the same whether or not the notice shows, so the
+    // screens below keep their state.
+    return Column(
+      children: [
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          alignment: Alignment.topCenter,
+          child: shown
+              ? SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: NestNotice(l10n.sessionOffline),
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: shown,
+            child: child,
+          ),
+        ),
+      ],
     );
   }
 }

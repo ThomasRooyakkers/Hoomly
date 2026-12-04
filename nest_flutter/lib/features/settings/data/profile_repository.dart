@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:nest_client/nest_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/backend/nest_client.dart';
+import '../../../core/session/session_cache.dart';
 import '../../auth/data/auth_repository.dart';
 
 part 'profile_repository.g.dart';
@@ -46,13 +49,28 @@ class CurrentUser extends _$CurrentUser {
   @override
   Future<NestUser?> build() async {
     if (!ref.watch(signedInProvider)) return null;
-    return ref.watch(profileRepositoryProvider).me();
+    final cache = ref.read(sessionCacheProvider);
+    final offline = ref.read(sessionOfflineProvider.notifier);
+    try {
+      final user = await ref.watch(profileRepositoryProvider).me();
+      unawaited(cache.writeUser(user));
+      offline.markCached('profile', cached: false);
+      return user;
+    } on Object catch (error) {
+      // Without a connection the last profile keeps the app usable; the
+      // start screen with an error only shows when there is no cache yet.
+      final cached = isNetworkError(error) ? await cache.readUser() : null;
+      if (cached == null) rethrow;
+      offline.markCached('profile', cached: true);
+      return cached;
+    }
   }
 
   Future<void> save({required String name, required String locale}) async {
     final user = await ref
         .read(profileRepositoryProvider)
         .update(name: name, locale: locale);
+    unawaited(ref.read(sessionCacheProvider).writeUser(user));
     state = AsyncData(user);
   }
 }

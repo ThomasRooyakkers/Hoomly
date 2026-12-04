@@ -121,6 +121,7 @@
   "shoppingMarkBought": "Markeren als gekocht",
   "shoppingAddAgain": "Opnieuw op de lijst zetten",
   "shoppingEditItem": "Item bewerken",
+  "sessionOffline": "Offline. Je laatst bewaarde gegevens worden getoond; Hoomly ververst zodra je weer online bent.",
   "shoppingOffline": "Offline. Je wijzigingen worden bewaard en verstuurd zodra je weer online bent.",
   "shoppingPending": "{count, plural, =1{1 wijziging wacht om verstuurd te worden} other{{count} wijzigingen wachten om verstuurd te worden}}",
   "shoppingSwitchList": "Andere lijst",

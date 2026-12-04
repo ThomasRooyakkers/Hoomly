@@ -530,6 +530,10 @@
   "@shoppingEditItem": {
     "description": "Long-press hint on a tile and title of the item sheet."
   },
+  "sessionOffline": "Offline. Showing your last saved data; Hoomly refreshes when you're back online.",
+  "@sessionOffline": {
+    "description": "Notice above the main screens while the profile and households come from the cache because the server cannot be reached."
+  },
   "shoppingOffline": "Offline. Your changes are saved and sent when you're back online.",
   "@shoppingOffline": {
     "description": "Banner when the shopping list cannot reach the server."

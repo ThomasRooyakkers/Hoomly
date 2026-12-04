@@ -101,7 +101,7 @@ final class MyHouseholdsProvider
   }
 }
 
-String _$myHouseholdsHash() => r'f4942dc1f6b82b2f80a9b35f9053e0f6883b1979';
+String _$myHouseholdsHash() => r'2f5994c8b0652e2367f19ea61b25f7dc1400ab86';
 
 /// Household id picked in the switcher, remembered on the device.
 

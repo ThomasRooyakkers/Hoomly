@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../backend/nest_client.dart';
 import '../database/nest_database.dart';
+import '../session/session_cache.dart';
 
 part 'household_repository.g.dart';
 
@@ -48,7 +49,20 @@ HouseholdRepository householdRepository(Ref ref) =>
 @Riverpod(keepAlive: true)
 Future<List<MyHousehold>> myHouseholds(Ref ref) async {
   if (!ref.watch(signedInProvider)) return const [];
-  return ref.watch(householdRepositoryProvider).listMine();
+  final cache = ref.read(sessionCacheProvider);
+  final offline = ref.read(sessionOfflineProvider.notifier);
+  try {
+    final households = await ref.watch(householdRepositoryProvider).listMine();
+    unawaited(cache.writeHouseholds(households));
+    offline.markCached('households', cached: false);
+    return households;
+  } on Object catch (error) {
+    // Without a connection the last households keep the app usable.
+    final cached = isNetworkError(error) ? await cache.readHouseholds() : null;
+    if (cached == null) rethrow;
+    offline.markCached('households', cached: true);
+    return cached;
+  }
 }
 
 /// Household id picked in the switcher, remembered on the device.

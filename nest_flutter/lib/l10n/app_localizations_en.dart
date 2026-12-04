@@ -406,6 +406,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingEditItem => 'Edit item';
 
   @override
+  String get sessionOffline =>
+      'Offline. Showing your last saved data; Hoomly refreshes when you\'re back online.';
+
+  @override
   String get shoppingOffline =>
       'Offline. Your changes are saved and sent when you\'re back online.';
 

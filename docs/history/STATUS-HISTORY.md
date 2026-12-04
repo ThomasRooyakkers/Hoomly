@@ -7,6 +7,28 @@ work is finished; search this file rather than reading it whole.
 
 ## Log
 
+**NEST-56: the app opens without a network connection (2026-12-04, app
+part, not yet in a build).** Part of NEST-52 (repeated sign-in prompts on poor
+mobile networks). `currentUserProvider` and `myHouseholdsProvider` now store
+the profile and households in the local database (`KeyValues`, keys
+`session.profile` and `session.households`, via the new
+`core/session/session_cache.dart`) after every successful load. When a load
+fails because the server cannot be reached (`ServerpodClientNetworkException`,
+socket errors, timeouts, and the gateway errors 502–504 and Cloudflare's
+520–530 that a down Pi produces), they return the cached copy instead, so
+`appGate` goes straight to `ready`. `SessionOffline` then shows a small
+notice above the main screens ("Offline. Showing your last saved data…",
+EN + NL) and retries in the background (5 s, doubling to 60 s) until fresh
+data loads and the notice goes. Server refusals (signed out, disabled user)
+never use the cache. Without a cache (first start after sign-in) the start
+screen still shows the error, now with only Try again: the Sign out button
+is gone, so a network problem no longer looks like a sign-in prompt (sign out
+stays in Settings). The cache goes with the rest on sign-out
+(`clearAll`). Tests: `test/offline_start_test.dart` (cold start from cache
+and recovery, no cache, cache filled, error classification); all 258 app
+tests pass. Still to do: the check on a real iPhone with Network Link
+Conditioner ("100% Loss").
+
 **Server 0.21.3 deployed (2026-11-25): access tokens last one hour.** Quick
 relief for the refresh-token sign-outs below: `JwtConfigFromPasswords` gets
 `accessTokenLifetime: 1 h` instead of Serverpod's 10 min, so the app rotates

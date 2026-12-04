@@ -824,6 +824,12 @@ abstract class AppLocalizations {
   /// **'Edit item'**
   String get shoppingEditItem;
 
+  /// Notice above the main screens while the profile and households come from the cache because the server cannot be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline. Showing your last saved data; Hoomly refreshes when you\'re back online.'**
+  String get sessionOffline;
+
   /// Banner when the shopping list cannot reach the server.
   ///
   /// In en, this message translates to:
