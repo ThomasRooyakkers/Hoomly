@@ -7,6 +7,27 @@ work is finished; search this file rather than reading it whole.
 
 ## Log
 
+**NEST-57: unsent changes survive a sign-in that ends by itself
+(2026-12-04, app, not yet in a build).** Part of NEST-52. When the server
+ends a sign-in (the sign-in check finds it dead, or the client signs itself
+out after a refused refresh), `AuthRepository.signInEnded` clears the cache
+but keeps the queued changes (`PendingOps`) and records whose they are:
+`session.keptChangesOwner` = chosen server + user id, from the cached
+profile (`KeptChanges` in `core/session/kept_changes.dart`). The sign-in
+screen then says "You were signed out. Changes that were not sent yet are
+kept and will be sent when you sign in again." (EN + NL). When the profile
+of the next user loads, `KeptChanges.settle` runs before anything is sent:
+the same user on the same server keeps them and each feature's queue sends
+them as usual; another user, another server or an unknown owner discards
+them. A deliberate sign-out and a server switch remove them as before.
+`chosenServerKey` is now public in `server_store.dart`. Tests:
+`test/kept_changes_test.dart` (keep, keep twice, same user, other user,
+other server, deliberate sign-out, unknown owner, nothing queued, sign-in
+notice, discard on sign-in in the app) and a shopping repository test where
+an item added and checked off offline still reaches the server after the
+cache was cleared and the same user signed in again; all 269 app tests
+pass.
+
 **NEST-56: the app opens without a network connection (2026-12-04, app
 part, not yet in a build).** Part of NEST-52 (repeated sign-in prompts on poor
 mobile networks). `currentUserProvider` and `myHouseholdsProvider` now store

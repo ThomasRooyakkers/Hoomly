@@ -4,6 +4,7 @@ import 'package:nest_client/nest_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/backend/nest_client.dart';
+import '../../../core/session/kept_changes.dart';
 import '../../../core/session/session_cache.dart';
 import '../../auth/data/auth_repository.dart';
 
@@ -53,6 +54,9 @@ class CurrentUser extends _$CurrentUser {
     final offline = ref.read(sessionOfflineProvider.notifier);
     try {
       final user = await ref.watch(profileRepositoryProvider).me();
+      // Before anything is sent: changes kept from an ended sign-in are
+      // sent only for the same user (NEST-57).
+      await ref.read(keptChangesProvider).settle(user.id!);
       unawaited(cache.writeUser(user));
       offline.markCached('profile', cached: false);
       return user;

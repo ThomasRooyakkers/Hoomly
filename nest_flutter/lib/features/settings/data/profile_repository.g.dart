@@ -128,7 +128,7 @@ final class CurrentUserProvider
   CurrentUser create() => CurrentUser();
 }
 
-String _$currentUserHash() => r'a6a43e43399f207a24e454655756cfe3a9eff9d2';
+String _$currentUserHash() => r'9ddc503b23323b9e281891de545b1c52faf73b05';
 
 /// The signed-in user, or `null` when signed out.
 

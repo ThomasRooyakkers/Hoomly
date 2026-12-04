@@ -243,15 +243,42 @@ class NestDatabase extends _$NestDatabase {
   /// Removes all cached data, queued changes and settings, e.g. on sign-out,
   /// so the next user of the device sees nothing of the previous one.
   /// Settings of the device itself (keys starting with `device.`, such as
-  /// the chosen server) are kept.
-  Future<void> clearAll() => transaction(() async {
+  /// the chosen server) are kept. With [keepPendingOps] (a sign-in that
+  /// ended by itself, NEST-57) the queued changes and the key that says
+  /// whose they are ([keptChangesOwnerKey]) are kept too.
+  Future<void> clearAll({bool keepPendingOps = false}) => transaction(() async {
     await delete(cachedRows).go();
-    await delete(pendingOps).go();
-    await (delete(
-      keyValues,
-    )..where((v) => v.key.like('device.%').not())).go();
+    if (!keepPendingOps) await delete(pendingOps).go();
+    await (delete(keyValues)..where(
+          (v) =>
+              v.key.like('device.%').not() &
+              (keepPendingOps
+                  ? v.key.equals(keptChangesOwnerKey).not()
+                  : const Constant(true)),
+        ))
+        .go();
   });
+
+  /// Number of queued changes, all features and households.
+  Future<int> countPendingOps() async {
+    final count = pendingOps.id.count();
+    final row = await (selectOnly(pendingOps)..addColumns([count])).getSingle();
+    return row.read(count) ?? 0;
+  }
+
+  /// Removes every queued change.
+  Future<void> deleteAllPendingOps() => delete(pendingOps).go();
+
+  /// Emits the value of [key] whenever it changes.
+  Stream<String?> watchValue(String key) =>
+      (select(keyValues)..where((v) => v.key.equals(key)))
+          .watchSingleOrNull()
+          .map((row) => row?.value);
 }
+
+/// Id of the user whose queued changes were kept when their sign-in ended
+/// by itself (NEST-57; see `KeptChanges`).
+const keptChangesOwnerKey = 'session.keptChangesOwner';
 
 /// The local database. Tests override it with an in-memory database.
 @Riverpod(keepAlive: true)

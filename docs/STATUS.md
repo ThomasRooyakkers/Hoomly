@@ -83,7 +83,9 @@ The backlog is in Jira (`docs/JIRA.md`).
 
 - **NEST-56 (2026-12-04):** the app opens offline from a cached profile and
   households, with an offline notice; needs a new app build and an iPhone
-  check with Network Link Conditioner.
+  check with Network Link Conditioner. NEST-57: changes not yet sent are kept
+  when a sign-in ends by itself and sent when the same user signs in again
+  (same branch `claude/nest-56-offline-start`).
 
 Details for every item: `docs/history/STATUS-HISTORY.md`.
 
