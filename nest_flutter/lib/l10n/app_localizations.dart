@@ -2467,6 +2467,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lights, snow and fireworks around the holidays'**
   String get settingsSeasonalSubtitle;
+
+  /// Bottom tab: menu with Watchlist, Calendar and Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get tabMore;
+
+  /// Title of the More screen.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moreTitle;
+
+  /// Subtitle of the Calendar entry in the More menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s calendar'**
+  String get moreCalendarSubtitle;
+
+  /// Subtitle of the Watchlist entry in the More menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Films and series to watch together'**
+  String get moreWatchSubtitle;
+
+  /// Subtitle of the Settings entry in the More menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Account, household, language'**
+  String get moreSettingsSubtitle;
+
+  /// Title of the calendar screen and menu entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendarTitle;
+
+  /// Calendar intro title.
+  ///
+  /// In en, this message translates to:
+  /// **'See your day at a glance'**
+  String get calendarConnectTitle;
+
+  /// Calendar intro text explaining privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Hoomly reads your phone\'s calendars to show today\'s appointments and to mark busy evenings while you plan meals. This stays on your phone and is never shared with your household.'**
+  String get calendarConnectBody;
+
+  /// Button that asks for calendar permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow calendar access'**
+  String get calendarConnectButton;
+
+  /// Shown after the user declined calendar access.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar access is off for Hoomly. Turn it on in your phone\'s settings to see your appointments here.'**
+  String get calendarDeniedBody;
+
+  /// Button that opens the phone's settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get calendarOpenSettings;
+
+  /// Empty day in the calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned'**
+  String get calendarNothingPlanned;
+
+  /// Label of an all-day event.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get calendarAllDay;
+
+  /// Button/tooltip that opens the phone's add-event screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add event'**
+  String get calendarAddEvent;
+
+  /// Button that opens the calendar picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose calendars'**
+  String get calendarChoose;
+
+  /// Hint in the calendar picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the calendars Hoomly shows. This stays on this phone.'**
+  String get calendarChooseHint;
+
+  /// Tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get calendarPreviousMonth;
+
+  /// Tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get calendarNextMonth;
+
+  /// Label on a meal plan day with evening appointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy evening'**
+  String get calendarBusyEvening;
+
+  /// Meal plan day line. {title} is the appointment, {time} its start.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy evening: {title} {time}'**
+  String calendarBusyEveningAt(String title, String time);
+
+  /// Number of extra appointments.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String calendarMoreCount(int count);
+
+  /// Title of the sheet listing the evening's appointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening of {date}'**
+  String calendarEveningOf(String date);
+
+  /// Action that opens the phone's add-event screen for a meal or task.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get calendarAddToCalendar;
+
+  /// Event title for a meal, e.g. 'Dinner: Lasagne'.
+  ///
+  /// In en, this message translates to:
+  /// **'{meal}: {title}'**
+  String calendarMealEventTitle(String meal, String title);
+
+  /// Shown when the phone's calendar screen fails to open.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the calendar'**
+  String get calendarOpenFailed;
+
+  /// Dashboard card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Today in your calendar'**
+  String get homeCalendarToday;
+
+  /// Dashboard card when there are no appointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in your calendar today'**
+  String get homeCalendarNothing;
+
+  /// Dashboard card prompt to connect the calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Show today\'s appointments'**
+  String get homeCalendarConnect;
+
+  /// Dashboard card when today's appointments are all over; they are shown dimmed below.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing more today'**
+  String get homeCalendarDone;
+
+  /// Title/subtitle of the task due and overdue notification switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks due or overdue'**
+  String get notifyTaskDueTitle;
+
+  /// Title/subtitle of the task due and overdue notification switch.
+  ///
+  /// In en, this message translates to:
+  /// **'A reminder the morning a task is due (or 30 minutes before its time) and the morning after if it is still open'**
+  String get notifyTaskDueSubtitle;
 }
 
 class _AppLocalizationsDelegate

@@ -46,6 +46,10 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Hoomly reads your calendar to show today's appointments and busy evenings. This stays on your phone.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Hoomly reads your calendar to show today's appointments and busy evenings. This stays on your phone.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Hoomly uses the camera to take a photo of a recipe.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

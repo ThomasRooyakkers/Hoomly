@@ -1,3 +1,5 @@
 /* Toestemmingsteksten (Hoomly). */
 NSCameraUsageDescription = "Hoomly gebruikt de camera om een foto van een recept te maken.";
 NSPhotoLibraryUsageDescription = "Hoomly gebruikt je foto's om een afbeelding aan een recept toe te voegen.";
+NSCalendarsFullAccessUsageDescription = "Hoomly leest je agenda om de afspraken van vandaag en drukke avonden te tonen. Dit blijft op je telefoon.";
+NSCalendarsUsageDescription = "Hoomly leest je agenda om de afspraken van vandaag en drukke avonden te tonen. Dit blijft op je telefoon.";

@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nest_client/nest_client.dart';
 import 'package:nest_flutter/core/notifications/push_messaging.dart';
 import 'package:nest_flutter/core/notifications/push_registration.dart';
+import 'package:nest_flutter/features/calendar/data/calendar_gateway.dart';
+import 'package:nest_flutter/features/calendar/domain/calendar_logic.dart';
+import 'package:nest_flutter/features/calendar/presentation/calendar_providers.dart';
 import 'package:nest_flutter/features/settings/data/notification_repository.dart';
 import 'package:nest_flutter/app/nest_app.dart';
 import 'package:nest_flutter/core/backend/nest_client.dart';
@@ -297,6 +300,7 @@ Future<ProviderContainer> pumpNestApp(
   DateTime Function()? clock,
   FakeNotificationRepository? notifications,
   PushMessaging? pushMessaging,
+  FakeCalendarGateway? calendar,
 }) async {
   tester.view.physicalSize = const Size(375, 812);
   tester.view.devicePixelRatio = 1;
@@ -326,6 +330,9 @@ Future<ProviderContainer> pumpNestApp(
             ),
       ),
       nestDatabaseProvider.overrideWithValue(db),
+      calendarGatewayProvider.overrideWithValue(
+        calendar ?? FakeCalendarGateway(),
+      ),
       notificationRepositoryProvider.overrideWithValue(
         notifications ?? FakeNotificationRepository(),
       ),
@@ -380,3 +387,66 @@ Future<void> flushEmailDebounce(WidgetTester tester) =>
 Finder get mainScrollable => find
     .descendant(of: find.byType(ListView), matching: find.byType(Scrollable))
     .first;
+
+/// The phone's calendar in memory. Access starts as [initial]; asking
+/// answers [answer].
+class FakeCalendarGateway implements CalendarGateway {
+  FakeCalendarGateway({
+    CalendarAccess initial = CalendarAccess.unknown,
+    this.answer = CalendarAccess.full,
+    List<CalendarEvent> events = const [],
+  }) : _access = initial,
+       stored = events;
+
+  CalendarAccess _access;
+  final CalendarAccess answer;
+  List<CalendarEvent> stored;
+
+  /// Every "new event" screen opened: title, start, all-day and notes.
+  final created =
+      <({String? title, DateTime start, bool allDay, String? notes})>[];
+  final opened = <String>[];
+  var settingsOpened = 0;
+
+  @override
+  Future<CalendarAccess> access() async => _access;
+
+  @override
+  Future<CalendarAccess> requestAccess() async => _access = answer;
+
+  @override
+  Future<void> openSystemSettings() async => settingsOpened++;
+
+  @override
+  Future<List<DeviceCalendarInfo>> calendars() async => const [
+    DeviceCalendarInfo(id: 'home', name: 'Home', accountName: 'iCloud'),
+    DeviceCalendarInfo(id: 'work', name: 'Work', accountName: 'Exchange'),
+  ];
+
+  @override
+  Future<List<CalendarEvent>> events(
+    DateTime from,
+    DateTime to, {
+    List<String>? calendarIds,
+  }) async => [
+    for (final e in stored)
+      if (e.start.isBefore(to) && e.end.isAfter(from)) e,
+  ];
+
+  @override
+  Future<void> showNewEvent({
+    String? title,
+    required DateTime start,
+    DateTime? end,
+    bool isAllDay = false,
+    String? description,
+  }) async => created.add((
+    title: title,
+    start: start,
+    allDay: isAllDay,
+    notes: description,
+  ));
+
+  @override
+  Future<void> showEvent(String id) async => opened.add(id);
+}

@@ -6,6 +6,7 @@ import 'package:nest_shared/nest_shared.dart';
 
 import '../../../core/household/household_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../calendar/presentation/add_to_calendar.dart';
 import '../data/task_repository.dart';
 import '../domain/task_logic.dart';
 import 'task_providers.dart';
@@ -140,6 +141,27 @@ class _TaskSheetState extends ConsumerState<_TaskSheet> {
         .read(taskRepositoryProvider)
         .remove(widget.householdId, widget.task!);
     if (mounted) Navigator.pop(context);
+  }
+
+  /// Opens the phone's new-event screen for this task: at its due time, or
+  /// all day on its due day.
+  Future<void> _addToCalendar() {
+    final date = _dueDate!;
+    final day = DateTime(date.year, date.month, date.day);
+    final minutes = _dueMinutes;
+    final notes = _notes.text.trim();
+    final start = minutes == null
+        ? day
+        : DateTime(day.year, day.month, day.day, minutes ~/ 60, minutes % 60);
+    return addToCalendar(
+      context,
+      ref,
+      title: _title.text.trim(),
+      start: start,
+      end: minutes == null ? null : start.add(const Duration(minutes: 30)),
+      isAllDay: minutes == null,
+      description: notes.isEmpty ? null : notes,
+    );
   }
 
   @override
@@ -319,6 +341,12 @@ class _TaskSheetState extends ConsumerState<_TaskSheet> {
             ),
             if (widget.task != null) ...[
               const SizedBox(height: 8),
+              if (_dueDate != null)
+                TextButton.icon(
+                  icon: const Icon(LucideIcons.calendarPlus, size: 18),
+                  label: Text(l10n.calendarAddToCalendar),
+                  onPressed: _title.text.trim().isEmpty ? null : _addToCalendar,
+                ),
               TextButton.icon(
                 icon: const Icon(LucideIcons.trash2, size: 18),
                 style: TextButton.styleFrom(foregroundColor: colors.warningInk),

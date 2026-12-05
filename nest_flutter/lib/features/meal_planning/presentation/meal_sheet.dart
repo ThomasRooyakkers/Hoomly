@@ -8,6 +8,7 @@ import '../../../core/backend/error_messages.dart';
 import '../../../core/backend/server_health_repository.dart';
 import '../../../core/server/server_compatibility.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../calendar/presentation/add_to_calendar.dart';
 import '../../recipes/presentation/recipe_providers.dart';
 import '../../recipes/presentation/recipe_screen.dart';
 import '../../tasks/domain/task_logic.dart';
@@ -211,6 +212,36 @@ class _MealSheetState extends ConsumerState<_MealSheet> {
     }
   }
 
+  /// Opens the phone's new-event screen for this meal: the meal's day at the
+  /// usual time of its slot, one hour, with the prep-ahead note.
+  Future<void> _addToCalendar(AppLocalizations l10n, Recipe? recipe) {
+    final entry = widget.entry!;
+    final hour = switch (entry.slot) {
+      MealSlot.breakfast => 8.0,
+      MealSlot.lunch => 12.5,
+      MealSlot.dinner => 18.0,
+    };
+    final start = DateTime(
+      entry.date.year,
+      entry.date.month,
+      entry.date.day,
+      hour.floor(),
+      ((hour - hour.floor()) * 60).round(),
+    );
+    final note = _note.text.trim();
+    return addToCalendar(
+      context,
+      ref,
+      title: l10n.calendarMealEventTitle(
+        slotLabel(l10n, entry.slot),
+        mealTitle(entry, recipe),
+      ),
+      start: start,
+      end: start.add(const Duration(hours: 1)),
+      description: note.isEmpty ? null : note,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -339,6 +370,11 @@ class _MealSheetState extends ConsumerState<_MealSheet> {
             ),
             if (widget.entry != null) ...[
               const SizedBox(height: 8),
+              TextButton.icon(
+                icon: const Icon(LucideIcons.calendarPlus, size: 18),
+                label: Text(l10n.calendarAddToCalendar),
+                onPressed: _saving ? null : () => _addToCalendar(l10n, recipe),
+              ),
               TextButton.icon(
                 icon: const Icon(LucideIcons.arrowLeftRight, size: 18),
                 label: Text(l10n.mealSwap),

@@ -9,6 +9,7 @@ import 'package:nest_client/nest_client.dart';
 import 'package:nest_shared/nest_shared.dart';
 
 import '../core/backend/server_health_repository.dart';
+import 'router.dart';
 import '../core/household/household_repository.dart';
 import '../core/server/server_compatibility.dart';
 import '../core/session/session_cache.dart';
@@ -40,6 +41,10 @@ class _Tab {
   final int minServerApiVersion;
 }
 
+/// The router branch of the More tab. It has no screen of its own: tapping
+/// the tab opens the quick menu, and its entries open their screens here.
+const moreBranch = 4;
+
 final _tabs = [
   _Tab(0, LucideIcons.house, (l10n) => l10n.tabHome),
   _Tab(
@@ -62,13 +67,9 @@ final _tabs = [
     HouseholdFeature.tasks,
     tasksApiVersion,
   ),
-  _Tab(
-    4,
-    LucideIcons.clapperboard,
-    (l10n) => l10n.tabWatch,
-    HouseholdFeature.watchlist,
-    watchlistApiVersion,
-  ),
+  // The menu with everything that does not fit in the bar: Watchlist,
+  // Calendar and Settings. Always shown.
+  _Tab(4, LucideIcons.ellipsis, (l10n) => l10n.tabMore),
 ];
 
 /// The main screens with the floating bottom tab bar. Tabs of features that
@@ -111,11 +112,17 @@ class NestShell extends ConsumerWidget {
           theme: ref.watch(seasonalThemeProvider(_today(ref))),
           tabs: tabs,
           current: shell.currentIndex,
-          onSelect: (branch) => shell.goBranch(
-            branch,
-            // Tapping the open tab again returns to its first screen.
-            initialLocation: branch == shell.currentIndex,
-          ),
+          onSelect: (branch) {
+            if (branch == moreBranch) {
+              _showMoreMenu(context, ref, features);
+              return;
+            }
+            shell.goBranch(
+              branch,
+              // Tapping the open tab again returns to its first screen.
+              initialLocation: branch == shell.currentIndex,
+            );
+          },
         ),
       ),
     );
@@ -324,6 +331,219 @@ class _TabButton extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One entry of the More menu.
+class _MoreEntry {
+  const _MoreEntry(this.icon, this.label, this.onTap);
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+}
+
+/// Opens the More menu: a blurred overlay with a stack of labelled round
+/// buttons above the tab bar and a close button at the bottom.
+void _showMoreMenu(
+  BuildContext context,
+  WidgetRef ref,
+  List<HouseholdFeature> features,
+) {
+  final l10n = AppLocalizations.of(context);
+  final router = GoRouter.of(context);
+  final watchOn =
+      features.contains(HouseholdFeature.watchlist) &&
+      ref.read(serverSupportsProvider(watchlistApiVersion));
+  final entries = [
+    _MoreEntry(
+      LucideIcons.calendarDays,
+      l10n.calendarTitle,
+      () => router.go(Routes.calendar),
+    ),
+    if (watchOn)
+      _MoreEntry(
+        LucideIcons.clapperboard,
+        l10n.featureWatchlist,
+        () => router.go(Routes.watch),
+      ),
+    // Push, not go: back returns to where the user was.
+    _MoreEntry(
+      LucideIcons.settings,
+      l10n.settingsTitle,
+      () => router.push(Routes.settings),
+    ),
+  ];
+  HapticFeedback.selectionClick();
+  showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    barrierColor: Colors.transparent,
+    transitionDuration: const Duration(milliseconds: 260),
+    transitionBuilder: (context, animation, _, child) => child,
+    pageBuilder: (dialogContext, animation, _) => _MoreMenu(
+      animation: animation,
+      entries: entries,
+      bottom: tabBarBottomGap(dialogContext) + 66 + 14,
+      closeLabel: MaterialLocalizations.of(dialogContext).closeButtonLabel,
+    ),
+  );
+}
+
+class _MoreMenu extends StatelessWidget {
+  const _MoreMenu({
+    required this.animation,
+    required this.entries,
+    required this.bottom,
+    required this.closeLabel,
+  });
+
+  final Animation<double> animation;
+  final List<_MoreEntry> entries;
+  final double bottom;
+  final String closeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = NestColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final fade = CurvedAnimation(parent: animation, curve: Curves.easeOut);
+
+    Widget staggered(int index, Widget child) {
+      // The buttons rise one after the other, nearest to the bar first.
+      final start = 0.05 * index;
+      final curve = CurvedAnimation(
+        parent: animation,
+        curve: Interval(
+          start,
+          (start + 0.6).clamp(0, 1),
+          curve: Curves.easeOutBack,
+        ),
+      );
+      return AnimatedBuilder(
+        animation: curve,
+        builder: (context, child) => Opacity(
+          opacity: curve.value.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(0, 24 * (1 - curve.value)),
+            child: child,
+          ),
+        ),
+        child: child,
+      );
+    }
+
+    Widget circle({
+      required IconData icon,
+      required String label,
+      required VoidCallback onTap,
+      required bool filled,
+    }) => Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: filled ? colors.accentDark : colors.surface,
+        shape: const CircleBorder(),
+        elevation: filled ? 0 : 2,
+        shadowColor: colors.shadow.withValues(alpha: 0.3),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: 56,
+            child: Icon(
+              icon,
+              color: filled ? colors.onAccent : colors.accentDark,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return Material(
+      type: MaterialType.transparency,
+      child: FadeTransition(
+        opacity: fade,
+        child: Stack(
+          children: [
+            // Frosted scrim: the screen below stays faintly visible.
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(context).pop(),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                  child: ColoredBox(
+                    color: colors.background.withValues(alpha: 0.72),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 22,
+              bottom: bottom,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (final (i, entry) in entries.indexed)
+                    staggered(
+                      entries.length - 1 - i,
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(28),
+                          // The label is as tappable as the button.
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            entry.onTap();
+                          },
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 12),
+                                  child: Text(
+                                    entry.label,
+                                    textAlign: TextAlign.end,
+                                    style: textTheme.titleMedium,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              circle(
+                                icon: entry.icon,
+                                label: entry.label,
+                                filled: true,
+                                onTap: () {
+                                  Navigator.of(context).pop();
+                                  entry.onTap();
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  staggered(
+                    0,
+                    circle(
+                      icon: LucideIcons.x,
+                      label: closeLabel,
+                      filled: false,
+                      onTap: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -18,6 +18,9 @@ import '../domain/meal_plan_logic.dart';
 import 'meal_plan_providers.dart';
 import 'meal_plan_style.dart';
 import 'meal_sheet.dart';
+import '../../calendar/domain/calendar_logic.dart';
+import '../../calendar/presentation/calendar_providers.dart';
+import '../../calendar/presentation/calendar_widgets.dart';
 import '../../seasonal/presentation/seasonal_background.dart';
 
 /// The household's meal plan, a week at a time: previous/next week, a strip
@@ -93,6 +96,13 @@ class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
     final today = localDay(ref.watch(clockProvider)());
     final slots = plannedSlots(household.household);
     final days = weekDays(weekStart);
+    // Appointments from the phone's calendar (empty without access).
+    final phoneFrom = DateTime(weekStart.year, weekStart.month, weekStart.day);
+    final calendar =
+        ref
+            .watch(calendarEventsProvider(phoneFrom, addDays(phoneFrom, 7)))
+            .value ??
+        const <CalendarEvent>[];
     final width = MediaQuery.sizeOf(context).width;
     final side = width > _maxWidth + 2 * NestSpacing.screen
         ? (width - _maxWidth) / 2
@@ -147,6 +157,7 @@ class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
                       slots: slots,
                       entries: entries ?? const [],
                       recipes: recipes,
+                      calendar: calendar,
                       onSelect: _scrollToDay,
                     ),
                     if (syncState == LiveSyncState.offline) ...[
@@ -195,6 +206,7 @@ class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
                                   slots: slots,
                                   entries: entries,
                                   recipes: recipes,
+                                  calendar: calendar,
                                 ),
                               ],
                             ],
@@ -275,6 +287,7 @@ class _WeekStrip extends StatelessWidget {
     required this.slots,
     required this.entries,
     required this.recipes,
+    required this.calendar,
     required this.onSelect,
   });
 
@@ -283,6 +296,7 @@ class _WeekStrip extends StatelessWidget {
   final List<MealSlot> slots;
   final List<MealPlanEntry> entries;
   final Map<int, Recipe> recipes;
+  final List<CalendarEvent> calendar;
   final ValueChanged<int> onSelect;
 
   @override
@@ -305,12 +319,12 @@ class _WeekStrip extends StatelessWidget {
                       mealTitle(entry, recipes[entry.recipeId]),
                 ];
                 final isToday = day == today;
+                final busy = isBusyEvening(calendar, day);
                 return Semantics(
                   button: true,
-                  label: l10n.mealDayMeal(
-                    fullDayLabel(context, day),
-                    meals.isEmpty ? l10n.mealNothingPlanned : meals.join(', '),
-                  ),
+                  label:
+                      '${l10n.mealDayMeal(fullDayLabel(context, day), meals.isEmpty ? l10n.mealNothingPlanned : meals.join(', '))}'
+                      '${busy ? ', ${l10n.calendarBusyEvening}' : ''}',
                   excludeSemantics: true,
                   child: Material(
                     color: isToday ? colors.honey : colors.surface,
@@ -346,17 +360,34 @@ class _WeekStrip extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: meals.isEmpty
-                                      ? Colors.transparent
-                                      : (isToday
-                                            ? colors.honeyInk
-                                            : colors.accentDark),
-                                ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: meals.isEmpty
+                                          ? Colors.transparent
+                                          : (isToday
+                                                ? colors.honeyInk
+                                                : colors.accentDark),
+                                    ),
+                                  ),
+                                  // A busy evening: a small rose mark.
+                                  if (busy) ...[
+                                    const SizedBox(width: 3),
+                                    Container(
+                                      width: 6,
+                                      height: 6,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(2),
+                                        color: colors.roseInk,
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ],
                           ),
@@ -384,6 +415,7 @@ class _DayCard extends StatelessWidget {
     required this.slots,
     required this.entries,
     required this.recipes,
+    required this.calendar,
   });
 
   final int householdId;
@@ -392,6 +424,7 @@ class _DayCard extends StatelessWidget {
   final List<MealSlot> slots;
   final List<MealPlanEntry> entries;
   final Map<int, Recipe> recipes;
+  final List<CalendarEvent> calendar;
 
   @override
   Widget build(BuildContext context) {
@@ -436,6 +469,11 @@ class _DayCard extends StatelessWidget {
                 ),
             ],
           ),
+          if (eveningEvents(calendar, day) case final evening
+              when evening.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            BusyEveningChip(day: day, events: evening),
+          ],
           for (final slot in slots) ...[
             const SizedBox(height: 10),
             if (slots.length > 1)

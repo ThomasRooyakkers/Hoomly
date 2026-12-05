@@ -45,7 +45,11 @@ void main() {
       health: health,
       user: testUser(locale: locale?.languageCode ?? 'en'),
     );
-    await tester.tap(tab(locale?.languageCode == 'nl' ? 'Kijken' : 'Watch'));
+    // The watchlist lives in the More menu.
+    final nl = locale?.languageCode == 'nl';
+    await tester.tap(tab(nl ? 'Meer' : 'More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(nl ? 'Kijklijst' : 'Watchlist'));
     await tester.pumpAndSettle();
     return container;
   }
@@ -239,7 +243,7 @@ void main() {
     container.dispose();
   });
 
-  testWidgets('the tab is hidden on servers without the watchlist', (
+  testWidgets('the menu entry is hidden on servers without the watchlist', (
     tester,
   ) async {
     await pumpNestApp(
@@ -248,7 +252,10 @@ void main() {
       health: FakeHealthRepository(apiVersion: 5),
     );
     expect(tab('Meals'), findsOneWidget);
-    expect(tab('Watch'), findsNothing);
+    await tester.tap(tab('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('Calendar'), findsOneWidget);
+    expect(find.text('Watchlist'), findsNothing);
   });
 
   testWidgets('Dutch with large text fits', (tester) async {

@@ -13,6 +13,7 @@ import '../../../app/app_theme_mode.dart';
 import '../../../app/router.dart';
 import '../../../core/backend/error_messages.dart';
 import '../../../core/backend/server_health_repository.dart';
+import '../../../core/server/server_compatibility.dart';
 import '../../../core/household/household_repository.dart';
 import '../../../core/notifications/push_registration.dart';
 import '../../../core/widgets/language_picker.dart';
@@ -314,6 +315,16 @@ class _NotificationsCardState extends ConsumerState<_NotificationsCard> {
                   ? null
                   : (value) => _save(settings.copyWith(taskAssigned: value)),
             ),
+            if (ref.watch(serverSupportsProvider(taskDueApiVersion)))
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.notifyTaskDueTitle),
+                subtitle: Text(l10n.notifyTaskDueSubtitle),
+                value: settings?.taskDue ?? true,
+                onChanged: settings == null
+                    ? null
+                    : (value) => _save(settings.copyWith(taskDue: value)),
+              ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.notifyShoppingAddedTitle),

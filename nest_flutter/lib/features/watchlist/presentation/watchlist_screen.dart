@@ -64,7 +64,26 @@ class WatchlistScreen extends ConsumerWidget {
                   NestSpacing.screen + MediaQuery.paddingOf(context).bottom,
                 ),
                 children: [
-                  Text(l10n.featureWatchlist, style: textTheme.headlineMedium),
+                  Row(
+                    children: [
+                      NestRoundButton(
+                        tooltip: MaterialLocalizations.of(
+                          context,
+                        ).backButtonTooltip,
+                        icon: LucideIcons.arrowLeft,
+                        onPressed: () => context.canPop()
+                            ? context.pop()
+                            : context.go(Routes.home),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          l10n.featureWatchlist,
+                          style: textTheme.headlineMedium,
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: NestSpacing.gap),
                   _SearchButton(
                     onTap: syncState == LiveSyncState.offline

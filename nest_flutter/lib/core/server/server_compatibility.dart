@@ -23,6 +23,10 @@ const mealPlanApiVersion = 5;
 /// the Watch tab.
 const watchlistApiVersion = 6;
 
+/// Server API level that sends task due and overdue reminders. Older
+/// servers do not show the switch for them.
+const taskDueApiVersion = 17;
+
 /// Server API level that swaps two planned meals in one step. Older
 /// servers get two saves instead.
 const mealSwapApiVersion = 13;

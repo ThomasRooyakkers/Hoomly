@@ -1,3 +1,5 @@
 /* Permission texts (Hoomly). */
 NSCameraUsageDescription = "Hoomly uses the camera to take a photo of a recipe.";
 NSPhotoLibraryUsageDescription = "Hoomly uses your photos to add a picture to a recipe.";
+NSCalendarsFullAccessUsageDescription = "Hoomly reads your calendar to show today's appointments and busy evenings. This stays on your phone.";
+NSCalendarsUsageDescription = "Hoomly reads your calendar to show today's appointments and busy evenings. This stays on your phone.";

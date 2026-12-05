@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../features/auth/presentation/onboarding_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
+import '../features/calendar/presentation/calendar_screen.dart';
 import '../features/dashboard/presentation/home_screen.dart';
 import '../features/meal_planning/presentation/meal_plan_screen.dart';
 import '../features/recipes/presentation/cooking_screen.dart';
@@ -52,8 +53,10 @@ abstract final class Routes {
       ? mealRecipes
       : recipes;
   static const tasks = '/tasks';
-  static const watch = '/watch';
-  static const watchSearch = '/watch/search';
+  static const more = '/more';
+  static const watch = '/more/watch';
+  static const watchSearch = '/more/watch/search';
+  static const calendar = '/more/calendar';
   static const settings = '/settings';
   static const addHousehold = '/settings/add-household';
   static const server = '/server';
@@ -268,13 +271,27 @@ GoRouter router(Ref ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: Routes.watch,
-                builder: (context, state) => const WatchlistScreen(),
+                path: Routes.more,
+                // No screen of its own: the More tab opens a menu.
+                redirect: (context, state) =>
+                    state.uri.path == Routes.more ? Routes.home : null,
+                builder: (context, state) => const SizedBox.shrink(),
                 routes: [
                   GoRoute(
-                    path: 'search',
-                    parentNavigatorKey: rootNavigator,
-                    builder: (context, state) => const WatchlistSearchScreen(),
+                    path: 'watch',
+                    builder: (context, state) => const WatchlistScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'search',
+                        parentNavigatorKey: rootNavigator,
+                        builder: (context, state) =>
+                            const WatchlistSearchScreen(),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'calendar',
+                    builder: (context, state) => const CalendarScreen(),
                   ),
                 ],
               ),

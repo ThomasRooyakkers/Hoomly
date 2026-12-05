@@ -1396,4 +1396,109 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settingsSeasonalSubtitle =>
       'Lichtjes, sneeuw en vuurwerk rond de feestdagen';
+
+  @override
+  String get tabMore => 'Meer';
+
+  @override
+  String get moreTitle => 'Meer';
+
+  @override
+  String get moreCalendarSubtitle => 'De agenda van je telefoon';
+
+  @override
+  String get moreWatchSubtitle => 'Films en series om samen te kijken';
+
+  @override
+  String get moreSettingsSubtitle => 'Account, huishouden, taal';
+
+  @override
+  String get calendarTitle => 'Agenda';
+
+  @override
+  String get calendarConnectTitle => 'Zie je dag in één oogopslag';
+
+  @override
+  String get calendarConnectBody =>
+      'Hoomly leest de agenda\'s van je telefoon om afspraken van vandaag te tonen en drukke avonden te markeren terwijl je maaltijden plant. Dit blijft op je telefoon en wordt nooit met je huishouden gedeeld.';
+
+  @override
+  String get calendarConnectButton => 'Toegang tot agenda toestaan';
+
+  @override
+  String get calendarDeniedBody =>
+      'Toegang tot de agenda staat uit voor Hoomly. Zet die aan in de instellingen van je telefoon om je afspraken hier te zien.';
+
+  @override
+  String get calendarOpenSettings => 'Instellingen openen';
+
+  @override
+  String get calendarNothingPlanned => 'Niets gepland';
+
+  @override
+  String get calendarAllDay => 'Hele dag';
+
+  @override
+  String get calendarAddEvent => 'Afspraak toevoegen';
+
+  @override
+  String get calendarChoose => 'Kies agenda\'s';
+
+  @override
+  String get calendarChooseHint =>
+      'Kies welke agenda\'s Hoomly toont. Dit blijft op deze telefoon.';
+
+  @override
+  String get calendarPreviousMonth => 'Vorige maand';
+
+  @override
+  String get calendarNextMonth => 'Volgende maand';
+
+  @override
+  String get calendarBusyEvening => 'Drukke avond';
+
+  @override
+  String calendarBusyEveningAt(String title, String time) {
+    return 'Drukke avond: $title $time';
+  }
+
+  @override
+  String calendarMoreCount(int count) {
+    return '+$count meer';
+  }
+
+  @override
+  String calendarEveningOf(String date) {
+    return 'Avond van $date';
+  }
+
+  @override
+  String get calendarAddToCalendar => 'Zet in agenda';
+
+  @override
+  String calendarMealEventTitle(String meal, String title) {
+    return '$meal: $title';
+  }
+
+  @override
+  String get calendarOpenFailed => 'Kon de agenda niet openen';
+
+  @override
+  String get homeCalendarToday => 'Vandaag in je agenda';
+
+  @override
+  String get homeCalendarNothing => 'Niets in je agenda vandaag';
+
+  @override
+  String get homeCalendarConnect => 'Toon de afspraken van vandaag';
+
+  @override
+  String get homeCalendarDone => 'Niets meer vandaag';
+
+  @override
+  String get notifyTaskDueTitle => 'Taken die vandaag moeten of te laat zijn';
+
+  @override
+  String get notifyTaskDueSubtitle =>
+      'Een melding de ochtend dat een taak moet (of 30 minuten voor het tijdstip) en de ochtend erna als hij nog openstaat';
 }

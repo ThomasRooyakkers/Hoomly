@@ -14,6 +14,7 @@ import '../../../core/household/household_repository.dart';
 import '../../../core/household/household_switcher.dart';
 import '../../../core/server/server_compatibility.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../calendar/presentation/today_card.dart';
 import '../../meal_planning/domain/meal_plan_logic.dart';
 import '../../seasonal/domain/seasonal_logic.dart';
 import '../../seasonal/presentation/seasonal_decor.dart';
@@ -173,6 +174,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               ),
                             ),
                     ),
+                  _Gap(
+                    TodayCalendarCard(
+                      now: now,
+                      tasksDue: tasksOn
+                          ? tasksForToday(
+                              ref.watch(tasksProvider(householdId)).value ??
+                                  const [],
+                              now,
+                            ).length
+                          : 0,
+                      onTasks: () => context.go(Routes.tasks),
+                    ),
+                  ),
                   if (shoppingOn || tasksOn)
                     _Gap(
                       _Tiles(

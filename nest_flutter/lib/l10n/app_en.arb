@@ -1889,5 +1889,161 @@
   "settingsSeasonalSubtitle": "Lights, snow and fireworks around the holidays",
   "@settingsSeasonalSubtitle": {
     "description": "Settings switch subtitle."
+  },
+  "tabMore": "More",
+  "@tabMore": {
+    "description": "Bottom tab: menu with Watchlist, Calendar and Settings."
+  },
+  "moreTitle": "More",
+  "@moreTitle": {
+    "description": "Title of the More screen."
+  },
+  "moreCalendarSubtitle": "Your phone's calendar",
+  "@moreCalendarSubtitle": {
+    "description": "Subtitle of the Calendar entry in the More menu."
+  },
+  "moreWatchSubtitle": "Films and series to watch together",
+  "@moreWatchSubtitle": {
+    "description": "Subtitle of the Watchlist entry in the More menu."
+  },
+  "moreSettingsSubtitle": "Account, household, language",
+  "@moreSettingsSubtitle": {
+    "description": "Subtitle of the Settings entry in the More menu."
+  },
+  "calendarTitle": "Calendar",
+  "@calendarTitle": {
+    "description": "Title of the calendar screen and menu entry."
+  },
+  "calendarConnectTitle": "See your day at a glance",
+  "@calendarConnectTitle": {
+    "description": "Calendar intro title."
+  },
+  "calendarConnectBody": "Hoomly reads your phone's calendars to show today's appointments and to mark busy evenings while you plan meals. This stays on your phone and is never shared with your household.",
+  "@calendarConnectBody": {
+    "description": "Calendar intro text explaining privacy."
+  },
+  "calendarConnectButton": "Allow calendar access",
+  "@calendarConnectButton": {
+    "description": "Button that asks for calendar permission."
+  },
+  "calendarDeniedBody": "Calendar access is off for Hoomly. Turn it on in your phone's settings to see your appointments here.",
+  "@calendarDeniedBody": {
+    "description": "Shown after the user declined calendar access."
+  },
+  "calendarOpenSettings": "Open settings",
+  "@calendarOpenSettings": {
+    "description": "Button that opens the phone's settings."
+  },
+  "calendarNothingPlanned": "Nothing planned",
+  "@calendarNothingPlanned": {
+    "description": "Empty day in the calendar."
+  },
+  "calendarAllDay": "All day",
+  "@calendarAllDay": {
+    "description": "Label of an all-day event."
+  },
+  "calendarAddEvent": "Add event",
+  "@calendarAddEvent": {
+    "description": "Button/tooltip that opens the phone's add-event screen."
+  },
+  "calendarChoose": "Choose calendars",
+  "@calendarChoose": {
+    "description": "Button that opens the calendar picker."
+  },
+  "calendarChooseHint": "Pick the calendars Hoomly shows. This stays on this phone.",
+  "@calendarChooseHint": {
+    "description": "Hint in the calendar picker."
+  },
+  "calendarPreviousMonth": "Previous month",
+  "@calendarPreviousMonth": {
+    "description": "Tooltip."
+  },
+  "calendarNextMonth": "Next month",
+  "@calendarNextMonth": {
+    "description": "Tooltip."
+  },
+  "calendarBusyEvening": "Busy evening",
+  "@calendarBusyEvening": {
+    "description": "Label on a meal plan day with evening appointments."
+  },
+  "calendarBusyEveningAt": "Busy evening: {title} {time}",
+  "@calendarBusyEveningAt": {
+    "description": "Meal plan day line. {title} is the appointment, {time} its start.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Football"
+      },
+      "time": {
+        "type": "String",
+        "example": "18:30"
+      }
+    }
+  },
+  "calendarMoreCount": "+{count} more",
+  "@calendarMoreCount": {
+    "description": "Number of extra appointments.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "calendarEveningOf": "Evening of {date}",
+  "@calendarEveningOf": {
+    "description": "Title of the sheet listing the evening's appointments.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Tuesday"
+      }
+    }
+  },
+  "calendarAddToCalendar": "Add to calendar",
+  "@calendarAddToCalendar": {
+    "description": "Action that opens the phone's add-event screen for a meal or task."
+  },
+  "calendarMealEventTitle": "{meal}: {title}",
+  "@calendarMealEventTitle": {
+    "description": "Event title for a meal, e.g. 'Dinner: Lasagne'.",
+    "placeholders": {
+      "meal": {
+        "type": "String",
+        "example": "Dinner"
+      },
+      "title": {
+        "type": "String",
+        "example": "Lasagne"
+      }
+    }
+  },
+  "calendarOpenFailed": "Couldn't open the calendar",
+  "@calendarOpenFailed": {
+    "description": "Shown when the phone's calendar screen fails to open."
+  },
+  "homeCalendarToday": "Today in your calendar",
+  "@homeCalendarToday": {
+    "description": "Dashboard card title."
+  },
+  "homeCalendarNothing": "Nothing in your calendar today",
+  "@homeCalendarNothing": {
+    "description": "Dashboard card when there are no appointments."
+  },
+  "homeCalendarConnect": "Show today's appointments",
+  "@homeCalendarConnect": {
+    "description": "Dashboard card prompt to connect the calendar."
+  },
+  "homeCalendarDone": "Nothing more today",
+  "@homeCalendarDone": {
+    "description": "Dashboard card when today's appointments are all over; they are shown dimmed below."
+  },
+  "notifyTaskDueTitle": "Tasks due or overdue",
+  "@notifyTaskDueTitle": {
+    "description": "Title/subtitle of the task due and overdue notification switch."
+  },
+  "notifyTaskDueSubtitle": "A reminder the morning a task is due (or 30 minutes before its time) and the morning after if it is still open",
+  "@notifyTaskDueSubtitle": {
+    "description": "Title/subtitle of the task due and overdue notification switch."
   }
 }

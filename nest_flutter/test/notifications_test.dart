@@ -50,6 +50,44 @@ void main() {
     expect(find.text('Notifications'), findsNothing);
   });
 
+  testWidgets('the due-task switch needs API level 17 and is saved', (
+    tester,
+  ) async {
+    // An older push server: no switch for due tasks.
+    await pumpNestApp(
+      tester,
+      health: FakeHealthRepository(apiVersion: 16, pushNotifications: true),
+    );
+    await openSettings(tester);
+    await tester.scrollUntilVisible(
+      find.text('Shopping list additions'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Tasks due or overdue'), findsNothing);
+  });
+
+  testWidgets('the due-task switch is saved on a server with reminders', (
+    tester,
+  ) async {
+    final notifications = FakeNotificationRepository();
+    await pumpNestApp(
+      tester,
+      health: FakeHealthRepository(apiVersion: 17, pushNotifications: true),
+      notifications: notifications,
+    );
+    await openSettings(tester);
+    await tester.scrollUntilVisible(
+      find.text('Tasks due or overdue'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Tasks due or overdue'));
+    await tester.pumpAndSettle();
+    expect(notifications.current.taskDue, isFalse);
+    expect(notifications.current.shoppingAdded, isTrue);
+  });
+
   testWidgets('a switch is saved on the server', (tester) async {
     final notifications = FakeNotificationRepository();
     await pumpNestApp(

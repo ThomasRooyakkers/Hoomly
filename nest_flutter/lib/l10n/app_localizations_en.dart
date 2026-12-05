@@ -1394,4 +1394,109 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSeasonalSubtitle =>
       'Lights, snow and fireworks around the holidays';
+
+  @override
+  String get tabMore => 'More';
+
+  @override
+  String get moreTitle => 'More';
+
+  @override
+  String get moreCalendarSubtitle => 'Your phone\'s calendar';
+
+  @override
+  String get moreWatchSubtitle => 'Films and series to watch together';
+
+  @override
+  String get moreSettingsSubtitle => 'Account, household, language';
+
+  @override
+  String get calendarTitle => 'Calendar';
+
+  @override
+  String get calendarConnectTitle => 'See your day at a glance';
+
+  @override
+  String get calendarConnectBody =>
+      'Hoomly reads your phone\'s calendars to show today\'s appointments and to mark busy evenings while you plan meals. This stays on your phone and is never shared with your household.';
+
+  @override
+  String get calendarConnectButton => 'Allow calendar access';
+
+  @override
+  String get calendarDeniedBody =>
+      'Calendar access is off for Hoomly. Turn it on in your phone\'s settings to see your appointments here.';
+
+  @override
+  String get calendarOpenSettings => 'Open settings';
+
+  @override
+  String get calendarNothingPlanned => 'Nothing planned';
+
+  @override
+  String get calendarAllDay => 'All day';
+
+  @override
+  String get calendarAddEvent => 'Add event';
+
+  @override
+  String get calendarChoose => 'Choose calendars';
+
+  @override
+  String get calendarChooseHint =>
+      'Pick the calendars Hoomly shows. This stays on this phone.';
+
+  @override
+  String get calendarPreviousMonth => 'Previous month';
+
+  @override
+  String get calendarNextMonth => 'Next month';
+
+  @override
+  String get calendarBusyEvening => 'Busy evening';
+
+  @override
+  String calendarBusyEveningAt(String title, String time) {
+    return 'Busy evening: $title $time';
+  }
+
+  @override
+  String calendarMoreCount(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String calendarEveningOf(String date) {
+    return 'Evening of $date';
+  }
+
+  @override
+  String get calendarAddToCalendar => 'Add to calendar';
+
+  @override
+  String calendarMealEventTitle(String meal, String title) {
+    return '$meal: $title';
+  }
+
+  @override
+  String get calendarOpenFailed => 'Couldn\'t open the calendar';
+
+  @override
+  String get homeCalendarToday => 'Today in your calendar';
+
+  @override
+  String get homeCalendarNothing => 'Nothing in your calendar today';
+
+  @override
+  String get homeCalendarConnect => 'Show today\'s appointments';
+
+  @override
+  String get homeCalendarDone => 'Nothing more today';
+
+  @override
+  String get notifyTaskDueTitle => 'Tasks due or overdue';
+
+  @override
+  String get notifyTaskDueSubtitle =>
+      'A reminder the morning a task is due (or 30 minutes before its time) and the morning after if it is still open';
 }
