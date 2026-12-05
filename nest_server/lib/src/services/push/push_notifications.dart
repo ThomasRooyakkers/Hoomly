@@ -156,6 +156,37 @@ abstract final class PushNotifications {
     ]);
   }
 
+  /// A task is due today (or in half an hour) or overdue (API level 17).
+  /// Goes to the assignee, or to every household member when nobody is
+  /// assigned, whose "due" switch is on. Unlike the other pushes it is not
+  /// caused by a person, so nobody is left out.
+  static Future<void> taskDue(
+    Session session, {
+    required Task task,
+    required bool overdue,
+  }) async {
+    final assigneeId = task.assigneeId;
+    final recipients = assigneeId != null
+        ? [assigneeId]
+        : (await _householdMemberIds(session, task.householdId)).toList();
+    final targets = await _targets(session, recipients, (p) => p.taskDue);
+    if (targets.isEmpty) return;
+    final minutes = task.dueMinutes;
+    _deliver([
+      for (final target in targets)
+        PushMessage(
+          token: target.token,
+          title: PushTexts.dueTitle(target.locale, overdue, minutes),
+          body: task.title,
+          data: {
+            'type': 'task',
+            'householdId': '${task.householdId}',
+            'taskId': '${task.id}',
+          },
+        ),
+    ]);
+  }
+
   /// Called after [count] items were put on [list] as "to buy" by [actor].
   /// Additions by the same person to the same list within [shoppingDelay]
   /// become one notification.
@@ -332,6 +363,15 @@ class _ShoppingBatch {
 abstract final class PushTexts {
   static String taskTitle(String locale) =>
       locale == 'nl' ? 'Nieuwe taak voor jou' : 'New task for you';
+
+  static String dueTitle(String locale, bool overdue, int? minutes) {
+    final nl = locale == 'nl';
+    if (overdue) return nl ? 'Taak te laat' : 'Task overdue';
+    if (minutes == null) return nl ? 'Taak vandaag' : 'Task due today';
+    final time =
+        '${(minutes ~/ 60).toString().padLeft(2, '0')}:${(minutes % 60).toString().padLeft(2, '0')}';
+    return nl ? 'Taak om $time' : 'Task due at $time';
+  }
 
   static String taskBody(String locale, String actor, String title) =>
       locale == 'nl'

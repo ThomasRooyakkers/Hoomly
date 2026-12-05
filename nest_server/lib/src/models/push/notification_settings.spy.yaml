@@ -3,3 +3,6 @@ class: NotificationSettings
 fields:
   taskAssigned: bool
   shoppingAdded: bool
+  ### Reminders for tasks that are due today or overdue (API level 17). An
+  ### older app leaves it out, which counts as on.
+  taskDue: bool, default=true

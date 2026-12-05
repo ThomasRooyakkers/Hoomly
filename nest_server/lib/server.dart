@@ -14,6 +14,7 @@ import 'src/services/item_matcher.dart';
 import 'src/services/nest_logging.dart';
 import 'src/services/nest_metrics.dart';
 import 'src/services/sign_up_policy.dart';
+import 'src/services/task_reminders.dart';
 import 'src/services/social_sign_in.dart';
 import 'src/services/verification_mail.dart';
 import 'src/web/web_app_config_route.dart';
@@ -24,6 +25,7 @@ void run(List<String> args) async {
   await pod.start();
   await NestLogging.apply(pod);
   AdminAlerts.start(pod);
+  TaskReminders.start(pod);
 
   final session = await pod.createSession();
   try {

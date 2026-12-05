@@ -1,0 +1,6 @@
+### Which reminder was sent for a task (API level 17).
+enum: TaskReminderKind
+serialized: byName
+values:
+  - due
+  - overdue

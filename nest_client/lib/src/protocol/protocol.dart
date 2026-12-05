@@ -99,6 +99,7 @@ import 'push/notification_preference.dart' as _i68lwmcd;
 import 'push/notification_settings.dart' as _iwxhvig7;
 import 'push/push_device.dart' as _ip4fw7b0;
 import 'push/push_platform.dart' as _i3fbfryv;
+import 'push/task_reminder_kind.dart' as _i57dr8aq;
 import 'recipes/recipe.dart' as _ihz7f6c5;
 import 'recipes/recipe_event.dart' as _ih8tv5ny;
 import 'recipes/recipe_ingredient.dart' as _i2xp5czv;
@@ -177,6 +178,7 @@ export 'push/notification_preference.dart';
 export 'push/notification_settings.dart';
 export 'push/push_device.dart';
 export 'push/push_platform.dart';
+export 'push/task_reminder_kind.dart';
 export 'recipes/recipe.dart';
 export 'recipes/recipe_event.dart';
 export 'recipes/recipe_ingredient.dart';
@@ -270,6 +272,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_iwxhvig7.NotificationSettings>,
           _isc.getType<_ip4fw7b0.PushDevice>,
           _isc.getType<_i3fbfryv.PushPlatform>,
+          _isc.getType<_i57dr8aq.TaskReminderKind>,
           _isc.getType<_ihz7f6c5.Recipe>,
           _isc.getType<_ih8tv5ny.RecipeEvent>,
           _isc.getType<_i2xp5czv.RecipeIngredient>,
@@ -348,6 +351,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_iwxhvig7.NotificationSettings?>,
           _isc.getType<_ip4fw7b0.PushDevice?>,
           _isc.getType<_i3fbfryv.PushPlatform?>,
+          _isc.getType<_i57dr8aq.TaskReminderKind?>,
           _isc.getType<_ihz7f6c5.Recipe?>,
           _isc.getType<_ih8tv5ny.RecipeEvent?>,
           _isc.getType<_i2xp5czv.RecipeIngredient?>,
@@ -492,6 +496,7 @@ class Protocol extends _isc.SerializationManager
           'NotificationSettings',
           'PushDevice',
           'PushPlatform',
+          'TaskReminderKind',
           'Recipe',
           'RecipeEvent',
           'RecipeIngredient',
@@ -696,6 +701,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _i3fbfryv.PushPlatform) {
       return _i3fbfryv.PushPlatform.fromJson(data) as T;
+    }
+    if (t == _i57dr8aq.TaskReminderKind) {
+      return _i57dr8aq.TaskReminderKind.fromJson(data) as T;
     }
     if (t == _ihz7f6c5.Recipe) {
       return _ihz7f6c5.Recipe.fromJson(data) as T;
@@ -988,6 +996,10 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_i3fbfryv.PushPlatform?>()) {
       return (data != null ? _i3fbfryv.PushPlatform.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i57dr8aq.TaskReminderKind?>()) {
+      return (data != null ? _i57dr8aq.TaskReminderKind.fromJson(data) : null)
+          as T;
     }
     if (t == _isc.getType<_ihz7f6c5.Recipe?>()) {
       return (data != null ? _ihz7f6c5.Recipe.fromJson(data) : null) as T;
@@ -1516,6 +1528,7 @@ class Protocol extends _isc.SerializationManager
       _iwxhvig7.NotificationSettings => 'NotificationSettings',
       _ip4fw7b0.PushDevice => 'PushDevice',
       _i3fbfryv.PushPlatform => 'PushPlatform',
+      _i57dr8aq.TaskReminderKind => 'TaskReminderKind',
       _ihz7f6c5.Recipe => 'Recipe',
       _ih8tv5ny.RecipeEvent => 'RecipeEvent',
       _i2xp5czv.RecipeIngredient => 'RecipeIngredient',
@@ -1658,6 +1671,8 @@ class Protocol extends _isc.SerializationManager
         return 'PushDevice';
       case _i3fbfryv.PushPlatform():
         return 'PushPlatform';
+      case _i57dr8aq.TaskReminderKind():
+        return 'TaskReminderKind';
       case _ihz7f6c5.Recipe():
         return 'Recipe';
       case _ih8tv5ny.RecipeEvent():
@@ -1885,6 +1900,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'PushPlatform') {
       return deserialize<_i3fbfryv.PushPlatform>(data['data']);
+    }
+    if (dataClassName == 'TaskReminderKind') {
+      return deserialize<_i57dr8aq.TaskReminderKind>(data['data']);
     }
     if (dataClassName == 'Recipe') {
       return deserialize<_ihz7f6c5.Recipe>(data['data']);

@@ -1,0 +1,16 @@
+### A task due/overdue push that was already sent, so it is sent once only
+### (API level 17). Not exposed to apps. A task whose due day or time is
+### changed gets a new [dueKey], so it can remind again.
+class: TaskReminder
+table: task_reminder
+serverOnly: true
+fields:
+  task: Task?, relation(onDelete=Cascade)
+  kind: TaskReminderKind
+  ### The due day and time the reminder was for.
+  dueKey: String
+  sentAt: DateTime, default=now
+indexes:
+  task_reminder_unique_idx:
+    fields: taskId, kind, dueKey
+    unique: true

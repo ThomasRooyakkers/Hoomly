@@ -100,6 +100,8 @@ import 'push/notification_preference.dart' as _i68lwmcd;
 import 'push/notification_settings.dart' as _iwxhvig7;
 import 'push/push_device.dart' as _ip4fw7b0;
 import 'push/push_platform.dart' as _i3fbfryv;
+import 'push/task_reminder.dart' as _i4d0ot86;
+import 'push/task_reminder_kind.dart' as _i57dr8aq;
 import 'recipes/recipe.dart' as _ihz7f6c5;
 import 'recipes/recipe_event.dart' as _ih8tv5ny;
 import 'recipes/recipe_ingredient.dart' as _i2xp5czv;
@@ -179,6 +181,8 @@ export 'push/notification_preference.dart';
 export 'push/notification_settings.dart';
 export 'push/push_device.dart';
 export 'push/push_platform.dart';
+export 'push/task_reminder.dart';
+export 'push/task_reminder_kind.dart';
 export 'recipes/recipe.dart';
 export 'recipes/recipe_event.dart';
 export 'recipes/recipe_ingredient.dart';
@@ -272,6 +276,8 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iwxhvig7.NotificationSettings>,
           _is.getType<_ip4fw7b0.PushDevice>,
           _is.getType<_i3fbfryv.PushPlatform>,
+          _is.getType<_i4d0ot86.TaskReminder>,
+          _is.getType<_i57dr8aq.TaskReminderKind>,
           _is.getType<_ihz7f6c5.Recipe>,
           _is.getType<_ih8tv5ny.RecipeEvent>,
           _is.getType<_i2xp5czv.RecipeIngredient>,
@@ -351,6 +357,8 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iwxhvig7.NotificationSettings?>,
           _is.getType<_ip4fw7b0.PushDevice?>,
           _is.getType<_i3fbfryv.PushPlatform?>,
+          _is.getType<_i4d0ot86.TaskReminder?>,
+          _is.getType<_i57dr8aq.TaskReminderKind?>,
           _is.getType<_ihz7f6c5.Recipe?>,
           _is.getType<_ih8tv5ny.RecipeEvent?>,
           _is.getType<_i2xp5czv.RecipeIngredient?>,
@@ -497,6 +505,8 @@ class Protocol extends _is.DatabaseSerializationManager
           'NotificationSettings',
           'PushDevice',
           'PushPlatform',
+          'TaskReminder',
+          'TaskReminderKind',
           'Recipe',
           'RecipeEvent',
           'RecipeIngredient',
@@ -1349,6 +1359,13 @@ class Protocol extends _is.DatabaseSerializationManager
         ),
         _isp.ColumnDefinition(
           name: 'shoppingAdded',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
+          name: 'taskDue',
           columnType: _isp.ColumnType.boolean,
           isNullable: false,
           dartType: 'bool',
@@ -2431,6 +2448,82 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'task_reminder',
+      dartName: 'TaskReminder',
+      schema: 'public',
+      module: 'nest',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'taskId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'kind',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:TaskReminderKind',
+        ),
+        _isp.ColumnDefinition(
+          name: 'dueKey',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'sentAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'task_reminder_fk_0',
+          columns: ['taskId'],
+          referenceTable: 'task',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'task_reminder_unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'taskId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'kind',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'dueKey',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'watchlist_item',
       dartName: 'WatchlistItem',
       schema: 'public',
@@ -2745,6 +2838,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _i3fbfryv.PushPlatform) {
       return _i3fbfryv.PushPlatform.fromJson(data) as T;
     }
+    if (t == _i4d0ot86.TaskReminder) {
+      return _i4d0ot86.TaskReminder.fromJson(data) as T;
+    }
+    if (t == _i57dr8aq.TaskReminderKind) {
+      return _i57dr8aq.TaskReminderKind.fromJson(data) as T;
+    }
     if (t == _ihz7f6c5.Recipe) {
       return _ihz7f6c5.Recipe.fromJson(data) as T;
     }
@@ -3039,6 +3138,13 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_i3fbfryv.PushPlatform?>()) {
       return (data != null ? _i3fbfryv.PushPlatform.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i4d0ot86.TaskReminder?>()) {
+      return (data != null ? _i4d0ot86.TaskReminder.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i57dr8aq.TaskReminderKind?>()) {
+      return (data != null ? _i57dr8aq.TaskReminderKind.fromJson(data) : null)
+          as T;
     }
     if (t == _is.getType<_ihz7f6c5.Recipe?>()) {
       return (data != null ? _ihz7f6c5.Recipe.fromJson(data) : null) as T;
@@ -3570,6 +3676,8 @@ class Protocol extends _is.DatabaseSerializationManager
       _iwxhvig7.NotificationSettings => 'NotificationSettings',
       _ip4fw7b0.PushDevice => 'PushDevice',
       _i3fbfryv.PushPlatform => 'PushPlatform',
+      _i4d0ot86.TaskReminder => 'TaskReminder',
+      _i57dr8aq.TaskReminderKind => 'TaskReminderKind',
       _ihz7f6c5.Recipe => 'Recipe',
       _ih8tv5ny.RecipeEvent => 'RecipeEvent',
       _i2xp5czv.RecipeIngredient => 'RecipeIngredient',
@@ -3713,6 +3821,10 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'PushDevice';
       case _i3fbfryv.PushPlatform():
         return 'PushPlatform';
+      case _i4d0ot86.TaskReminder():
+        return 'TaskReminder';
+      case _i57dr8aq.TaskReminderKind():
+        return 'TaskReminderKind';
       case _ihz7f6c5.Recipe():
         return 'Recipe';
       case _ih8tv5ny.RecipeEvent():
@@ -3947,6 +4059,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'PushPlatform') {
       return deserialize<_i3fbfryv.PushPlatform>(data['data']);
     }
+    if (dataClassName == 'TaskReminder') {
+      return deserialize<_i4d0ot86.TaskReminder>(data['data']);
+    }
+    if (dataClassName == 'TaskReminderKind') {
+      return deserialize<_i57dr8aq.TaskReminderKind>(data['data']);
+    }
     if (dataClassName == 'Recipe') {
       return deserialize<_ihz7f6c5.Recipe>(data['data']);
     }
@@ -4103,6 +4221,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return _i68lwmcd.NotificationPreference.t;
       case _ip4fw7b0.PushDevice:
         return _ip4fw7b0.PushDevice.t;
+      case _i4d0ot86.TaskReminder:
+        return _i4d0ot86.TaskReminder.t;
       case _ihz7f6c5.Recipe:
         return _ihz7f6c5.Recipe.t;
       case _i2xp5czv.RecipeIngredient:

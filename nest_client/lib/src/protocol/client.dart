@@ -388,9 +388,10 @@ class EndpointGoogleIdp extends _iaic.EndpointGoogleIdpBase {
 /// By extending [RefreshJwtTokensEndpoint], the JWT token refresh endpoint
 /// is made available on the server and enables automatic token refresh on the client.
 ///
-/// The same refresh token presented again within a minute gets the same
-/// result instead of signing the user out (`RefreshGrace`, NEST-53). Every
-/// refresh writes one log line with its outcome (`RefreshLog`, NEST-54).
+/// The same refresh token presented again gets the same result instead of
+/// signing the user out, until the new token is used or for 24 hours
+/// (`RefreshGrace`, NEST-53). Every refresh writes one log line with its
+/// outcome (`RefreshLog`, NEST-54).
 /// {@category Endpoint}
 class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
   EndpointJwtRefresh(_isc.EndpointCaller caller) : super(caller);
@@ -399,7 +400,7 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
   String get name => 'jwtRefresh';
 
   /// Creates a new token pair for the given [refreshToken]; the same token
-  /// sent again within a minute gets the same pair. Throws the
+  /// sent again gets the same pair until the new one is used. Throws the
   /// `RefreshToken…Exception`s of [RefreshJwtTokensEndpoint.refreshAccessToken].
   ///
   /// This endpoint is unauthenticated, meaning the client won't include any

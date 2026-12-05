@@ -60,6 +60,7 @@ class NotificationEndpoint extends Endpoint {
     return NotificationSettings(
       taskAssigned: row?.taskAssigned ?? true,
       shoppingAdded: row?.shoppingAdded ?? true,
+      taskDue: row?.taskDue ?? true,
     );
   }
 
@@ -80,6 +81,7 @@ class NotificationEndpoint extends Endpoint {
           userId: user.id!,
           taskAssigned: settings.taskAssigned,
           shoppingAdded: settings.shoppingAdded,
+          taskDue: settings.taskDue,
         ),
       );
     } else {
@@ -88,6 +90,7 @@ class NotificationEndpoint extends Endpoint {
         row.copyWith(
           taskAssigned: settings.taskAssigned,
           shoppingAdded: settings.shoppingAdded,
+          taskDue: settings.taskDue,
         ),
       );
     }

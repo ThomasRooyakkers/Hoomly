@@ -8,6 +8,8 @@ fields:
   taskAssigned: bool, default=true
   ### Someone adds items to a shopping list this user shares.
   shoppingAdded: bool, default=true
+  ### A task assigned to this user (or to nobody) is due today or overdue.
+  taskDue: bool, default=true
 indexes:
   notification_preference_user_idx:
     fields: userId

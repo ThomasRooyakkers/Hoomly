@@ -26,8 +26,10 @@ abstract class NotificationPreference
     this.user,
     bool? taskAssigned,
     bool? shoppingAdded,
+    bool? taskDue,
   }) : taskAssigned = taskAssigned ?? true,
-       shoppingAdded = shoppingAdded ?? true;
+       shoppingAdded = shoppingAdded ?? true,
+       taskDue = taskDue ?? true;
 
   factory NotificationPreference({
     int? id,
@@ -35,6 +37,7 @@ abstract class NotificationPreference
     _ihr4yuyc.NestUser? user,
     bool? taskAssigned,
     bool? shoppingAdded,
+    bool? taskDue,
   }) = _NotificationPreferenceImpl;
 
   factory NotificationPreference.fromJson(
@@ -54,6 +57,9 @@ abstract class NotificationPreference
       shoppingAdded: jsonSerialization['shoppingAdded'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['shoppingAdded']),
+      taskDue: jsonSerialization['taskDue'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['taskDue']),
     );
   }
 
@@ -74,6 +80,9 @@ abstract class NotificationPreference
   /// Someone adds items to a shopping list this user shares.
   bool shoppingAdded;
 
+  /// A task assigned to this user (or to nobody) is due today or overdue.
+  bool taskDue;
+
   @override
   _is.Table<int?> get table => t;
 
@@ -86,6 +95,7 @@ abstract class NotificationPreference
     _ihr4yuyc.NestUser? user = const _UndefinedNotificationPreference$user(),
     bool? taskAssigned,
     bool? shoppingAdded,
+    bool? taskDue,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -96,6 +106,7 @@ abstract class NotificationPreference
       if (user != null) 'user': user?.toJson(),
       'taskAssigned': taskAssigned,
       'shoppingAdded': shoppingAdded,
+      'taskDue': taskDue,
     };
   }
 
@@ -108,6 +119,7 @@ abstract class NotificationPreference
       if (user != null) 'user': user?.toJsonForProtocol(),
       'taskAssigned': taskAssigned,
       'shoppingAdded': shoppingAdded,
+      'taskDue': taskDue,
     };
   }
 
@@ -155,12 +167,14 @@ class _NotificationPreferenceImpl extends NotificationPreference {
     _ihr4yuyc.NestUser? user,
     bool? taskAssigned,
     bool? shoppingAdded,
+    bool? taskDue,
   }) : super._(
          id: id,
          userId: userId,
          user: user,
          taskAssigned: taskAssigned,
          shoppingAdded: shoppingAdded,
+         taskDue: taskDue,
        );
 
   /// Returns a shallow copy of this [NotificationPreference]
@@ -173,6 +187,7 @@ class _NotificationPreferenceImpl extends NotificationPreference {
     _ihr4yuyc.NestUser? user = const _UndefinedNotificationPreference$user(),
     bool? taskAssigned,
     bool? shoppingAdded,
+    bool? taskDue,
   }) {
     return NotificationPreference(
       id: id is int? ? id : this.id,
@@ -180,6 +195,7 @@ class _NotificationPreferenceImpl extends NotificationPreference {
       user: user is _is.UndefinedSentinel ? this.user?.copyWith() : user,
       taskAssigned: taskAssigned ?? this.taskAssigned,
       shoppingAdded: shoppingAdded ?? this.shoppingAdded,
+      taskDue: taskDue ?? this.taskDue,
     );
   }
 }
@@ -202,6 +218,11 @@ class NotificationPreferenceUpdateTable
     table.shoppingAdded,
     value,
   );
+
+  _is.ColumnValue<bool, bool> taskDue(bool value) => _is.ColumnValue(
+    table.taskDue,
+    value,
+  );
 }
 
 class NotificationPreferenceTable extends _is.Table<int?> {
@@ -222,6 +243,11 @@ class NotificationPreferenceTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    taskDue = _is.ColumnBool(
+      'taskDue',
+      this,
+      hasDefault: true,
+    );
   }
 
   late final NotificationPreferenceUpdateTable updateTable;
@@ -235,6 +261,9 @@ class NotificationPreferenceTable extends _is.Table<int?> {
 
   /// Someone adds items to a shopping list this user shares.
   late final _is.ColumnBool shoppingAdded;
+
+  /// A task assigned to this user (or to nobody) is due today or overdue.
+  late final _is.ColumnBool taskDue;
 
   _ihr4yuyc.NestUserTable get user {
     if (_user != null) return _user!;
@@ -255,6 +284,7 @@ class NotificationPreferenceTable extends _is.Table<int?> {
     userId,
     taskAssigned,
     shoppingAdded,
+    taskDue,
   ];
 
   @override

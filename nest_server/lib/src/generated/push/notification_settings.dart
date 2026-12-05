@@ -18,11 +18,13 @@ abstract class NotificationSettings
   NotificationSettings._({
     required this.taskAssigned,
     required this.shoppingAdded,
-  });
+    bool? taskDue,
+  }) : taskDue = taskDue ?? true;
 
   factory NotificationSettings({
     required bool taskAssigned,
     required bool shoppingAdded,
+    bool? taskDue,
   }) = _NotificationSettingsImpl;
 
   factory NotificationSettings.fromJson(
@@ -35,6 +37,9 @@ abstract class NotificationSettings
       shoppingAdded: _is.BoolJsonExtension.fromJson(
         jsonSerialization['shoppingAdded'],
       ),
+      taskDue: jsonSerialization['taskDue'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['taskDue']),
     );
   }
 
@@ -42,12 +47,17 @@ abstract class NotificationSettings
 
   bool shoppingAdded;
 
+  /// Reminders for tasks that are due today or overdue (API level 17). An
+  /// older app leaves it out, which counts as on.
+  bool taskDue;
+
   /// Returns a shallow copy of this [NotificationSettings]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   NotificationSettings copyWith({
     bool? taskAssigned,
     bool? shoppingAdded,
+    bool? taskDue,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -55,6 +65,7 @@ abstract class NotificationSettings
       '__className__': 'NotificationSettings',
       'taskAssigned': taskAssigned,
       'shoppingAdded': shoppingAdded,
+      'taskDue': taskDue,
     };
   }
 
@@ -64,6 +75,7 @@ abstract class NotificationSettings
       '__className__': 'NotificationSettings',
       'taskAssigned': taskAssigned,
       'shoppingAdded': shoppingAdded,
+      'taskDue': taskDue,
     };
   }
 
@@ -77,9 +89,11 @@ class _NotificationSettingsImpl extends NotificationSettings {
   _NotificationSettingsImpl({
     required bool taskAssigned,
     required bool shoppingAdded,
+    bool? taskDue,
   }) : super._(
          taskAssigned: taskAssigned,
          shoppingAdded: shoppingAdded,
+         taskDue: taskDue,
        );
 
   /// Returns a shallow copy of this [NotificationSettings]
@@ -89,10 +103,12 @@ class _NotificationSettingsImpl extends NotificationSettings {
   NotificationSettings copyWith({
     bool? taskAssigned,
     bool? shoppingAdded,
+    bool? taskDue,
   }) {
     return NotificationSettings(
       taskAssigned: taskAssigned ?? this.taskAssigned,
       shoppingAdded: shoppingAdded ?? this.shoppingAdded,
+      taskDue: taskDue ?? this.taskDue,
     );
   }
 }

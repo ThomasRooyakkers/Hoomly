@@ -6,7 +6,7 @@ import '../services/push/push_notifications.dart';
 import '../services/seasonal_themes.dart';
 
 /// Nest server version reported by the health check.
-const nestServerVersion = '0.22.0';
+const nestServerVersion = '0.23.0';
 
 /// API level of this server. Raise it when endpoints or models change in a
 /// way an app may depend on; the app compares it with the level it needs.
@@ -23,7 +23,8 @@ const nestServerVersion = '0.22.0';
 /// 15: push notifications (`ServerPing.pushNotifications`, `notification`).
 /// 16: holiday dates set on the server (`adminSeasonal.save` takes
 /// `themeDates`); the ping sends the theme that is on as `always`.
-const nestApiVersion = 16;
+/// 17: task due and overdue reminders (`NotificationSettings.taskDue`).
+const nestApiVersion = 17;
 
 /// Oldest app API level this server still works with. Raise it only when a
 /// change breaks older apps.
