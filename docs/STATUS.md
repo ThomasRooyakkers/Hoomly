@@ -99,6 +99,10 @@ The backlog is in Jira (`docs/JIRA.md`).
   meal plan and "Add to calendar" on meals and tasks, all from the phone's
   own calendar. Checked on the iOS simulator; not on Android or a real phone.
 
+- **EU availability (2026-12-05):** App Store availability widened from Belgium to all 27
+  EU member states (live within 24 h); Google Play already targeted 178 countries,
+  including all of the EU.
+
 - **Task due reminders (NEST-60, 2026-12-05, server 0.23.0 / API 17, app 2.1.0 (5)):** server 0.23.0
   deployed 2026-12-05 (dump `nest-pre-update-20261205-100700`); iOS 2.1.0 (5)
   uploaded to App Store Connect, version 2.1.0 saved as draft with What's New
