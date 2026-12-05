@@ -10,7 +10,10 @@ void main() {
 
   setUp(() {
     now = DateTime.utc(2026, 12, 4, 12);
-    grace = RefreshGrace<String>(clock: () => now);
+    grace = RefreshGrace<String>(
+      clock: () => now,
+      nextToken: (result) => 'next of $result',
+    );
     calls = 0;
   });
 
@@ -18,7 +21,8 @@ void main() {
 
   test('the same token within the window gets the same result', () async {
     expect(await grace.run('a', refresh), 'tokens 1');
-    now = now.add(const Duration(seconds: 59));
+    // The phone was locked while the reply was on its way.
+    now = now.add(const Duration(hours: 23, minutes: 59));
     expect(await grace.run('a', refresh), 'tokens 1');
     expect(calls, 1);
   });
@@ -39,9 +43,20 @@ void main() {
 
   test('after the window the token reaches the refresh again', () async {
     await grace.run('a', refresh);
-    now = now.add(const Duration(seconds: 60));
+    now = now.add(const Duration(hours: 24));
     expect(await grace.run('a', refresh), 'tokens 2');
   });
+
+  test(
+    'once the new token is used, the old one is no longer remembered',
+    () async {
+      expect(await grace.run('a', refresh), 'tokens 1');
+      expect(await grace.run('next of tokens 1', refresh), 'tokens 2');
+      expect(grace.remembers('a'), isFalse);
+      expect(grace.remembers('next of tokens 1'), isTrue);
+      expect(grace.length, 1);
+    },
+  );
 
   test('different tokens are refreshed separately', () async {
     expect(await grace.run('a', refresh), 'tokens 1');
@@ -59,7 +74,7 @@ void main() {
 
   test('old entries are dropped', () async {
     await grace.run('a', refresh);
-    now = now.add(const Duration(minutes: 5));
+    now = now.add(const Duration(hours: 25));
     await grace.run('b', refresh);
     expect(grace.length, 1);
   });
@@ -68,7 +83,7 @@ void main() {
     expect(grace.remembers('a'), isFalse);
     await grace.run('a', refresh);
     expect(grace.remembers('a'), isTrue);
-    now = now.add(const Duration(seconds: 60));
+    now = now.add(const Duration(hours: 24));
     expect(grace.remembers('a'), isFalse);
   });
 }

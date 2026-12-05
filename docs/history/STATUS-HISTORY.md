@@ -7,6 +7,24 @@ work is finished; search this file rather than reading it whole.
 
 ## Log
 
+**NEST-53: the refresh grace lasts until the new token is used
+(2026-12-05, server, not yet deployed).** Audit of the 2026-12-04 work
+against the Pi's logs of Wednesday 2 Dec, 08:00–11:00: Thomas (user 4) was
+signed out four times (08:45, 08:52, 09:10, 10:14 CET), each a
+`RefreshTokenInvalidSecretException` answered in 16–19 ms, followed by a
+Google sign-in 1–2 minutes later; the server and tunnel were fine. Thomas
+was on a poor connection, locking the phone and switching apps. Then the
+reply to a refresh is lost while the app is in the background. The app
+tries again when it comes back, often minutes later, so the 60 s window
+was too short. `RefreshGrace` now remembers the answer until the client
+uses the new token (it then has the answer; the old token is refused as
+before) or for 24 hours, whichever comes first (`nextToken` reads the new
+token from the result). A late grace hit may hand back an access token that
+has already expired; the app then refreshes once more with the new token.
+Still in memory only. Tests: grace unit tests updated (23 h 59 min hit,
+ends when the new token is used), integration test "old token refused once
+the new one was used"; all 525 server tests pass.
+
 **NEST-57: unsent changes survive a sign-in that ends by itself
 (2026-12-04, app, not yet in a build).** Part of NEST-52. When the server
 ends a sign-in (the sign-in check finds it dead, or the client signs itself

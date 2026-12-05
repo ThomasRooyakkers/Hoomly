@@ -64,7 +64,8 @@ Future<Serverpod> createServerpod(
       // [TokenLifetimes]. A refresh whose reply was lost (bad network, app
       // suspended) used to sign the user out, because Serverpod treats the
       // retried, already rotated refresh token as stolen; the refresh
-      // endpoint now gives the same answer for a minute (`RefreshGrace`).
+      // endpoint now gives the same answer until the new token is used, for
+      // up to 24 hours (`RefreshGrace`).
       JwtConfigFromPasswords(
         accessTokenLifetime: TokenLifetimes.access,
         refreshTokenLifetime: TokenLifetimes.refresh,

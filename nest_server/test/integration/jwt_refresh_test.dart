@@ -44,6 +44,18 @@ void main() {
       expect(next.refreshToken, isNot(first.refreshToken));
     });
 
+    test('when the app uses the new token, then the old one is refused '
+        'again', () async {
+      final token = await signIn();
+      final first = await refresh(token);
+      await refresh(first.refreshToken!);
+
+      await expectLater(
+        refresh(token),
+        throwsA(isA<RefreshTokenInvalidSecretException>()),
+      );
+    });
+
     test('when two refreshes for the same token cross, then both succeed with '
         'the same tokens', () async {
       final token = await signIn();
