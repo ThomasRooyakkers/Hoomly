@@ -11,7 +11,10 @@ Future<Client> createNestClient(String apiUrl) async {
   final client = Client(apiUrl)
     ..connectivityMonitor = FlutterConnectivityMonitor()
     ..authSessionManager = FlutterAuthSessionManager();
-  await client.auth.initialize();
+  // Only the stored sign-in: `initialize` would also force a token refresh
+  // (and wait up to 2 s for it) on every start. `NestApp` checks the sign-in
+  // with the server once the app runs (`AuthRepository.checkSignIn`).
+  await client.auth.restore();
   return client;
 }
 

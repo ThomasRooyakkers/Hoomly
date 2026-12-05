@@ -333,6 +333,8 @@ Future<ProviderContainer> pumpNestApp(
         pushMessaging ?? NoPushMessaging(),
       ),
       signedInProvider.overrideWithBuild((ref, notifier) => signedIn),
+      // The app checks the sign-in with the server on start and resume.
+      signInCheckProvider.overrideWithValue(() async => signedIn),
       profileRepositoryProvider.overrideWithValue(
         profile ?? FakeProfileRepository(user ?? testUser()),
       ),

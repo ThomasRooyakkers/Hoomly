@@ -90,6 +90,14 @@ void main() {
     expect(checks, 0);
   });
 
+  // Real time: the first retry comes after two seconds.
+  test('retries after an error that is not an exception', () async {
+    loop(refresh: () async => throw StateError('not an exception')).start();
+    await Future<void>.delayed(const Duration(milliseconds: 2500));
+
+    expect(refreshes, 2);
+  });
+
   test('isSignInError', () {
     expect(
       isSignInError(NestException(code: NestErrorCode.notSignedIn)),

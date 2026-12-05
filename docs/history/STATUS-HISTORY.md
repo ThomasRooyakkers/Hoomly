@@ -7,6 +7,40 @@ work is finished; search this file rather than reading it whole.
 
 ## Log
 
+**NEST-52 app review: three fixes (2026-12-05, app, not yet in a
+build).** Review of NEST-56/57 found:
+1. *The app rotated the refresh token on every start and every return to
+   the foreground.* Serverpod's `auth.initialize()` and
+   `validateAuthentication()` force a token refresh. This explains the
+   refreshes 7 and 17 minutes after a sign-in in the Pi's logs of
+   2 Dec: on a weak network the reply is lost when the phone is locked
+   again, and the next refresh signed Thomas out. `createNestClient` now
+   only restores the stored sign-in (`auth.restore()`), and
+   `AuthRepository.checkSignIn` (start and resume, `NestApp`) asks
+   `status.isSignedIn` with the current access token, which is refreshed
+   only when it is about to expire. A sign-in the server refuses is
+   signed out as before; an admin's "end sign-ins" now takes effect when
+   the access token expires (at most 1 h).
+2. *Queued changes were deleted on `notSignedIn`.* The shopping and task
+   queues treated every `NestException` as a refusal of the change, so
+   the `notSignedIn` calls right after an ended sign-in (seen in the
+   logs) dropped them before NEST-57 could keep them. They now stop and
+   keep the queue (`isSignInError`).
+3. *Shopping never reconnected after an offline start.*
+   `ShoppingRepository.refresh` used a record `.wait`, which throws a
+   `ParallelWaitError` (no `Exception`); `LiveSyncLoop` caught only
+   exceptions, so the loop ended and the queue was never sent. Now
+   `Future.wait(eagerError: true)` passes on the real error, and the loop
+   retries after any error.
+Tests: queue kept on `notSignedIn` (shopping, tasks), loop retries after
+an error, offline refresh throws the network error; widget tests fake the
+start-up sign-in check; all 273 app tests pass. iOS simulator (iPhone 17,
+local server): resume makes one `status.isSignedIn` call and no
+`jwtRefresh`; with the server stopped, a cold start opens Home with the
+offline notice and the saved data; a change made offline is sent within
+seconds once the server is back, and both notices go. Not checked in the
+simulator: kept changes after a refused refresh (unit tests only).
+
 **Server 0.22.0 deployed (2026-12-05): sign-in survives lost refresh
 replies.** Contains NEST-53 (refresh grace, widened the same day), NEST-54
 (a log line per refresh) and NEST-55 (90-day refresh tokens); API level 16

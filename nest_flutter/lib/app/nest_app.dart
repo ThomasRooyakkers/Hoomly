@@ -22,9 +22,9 @@ class NestApp extends ConsumerStatefulWidget {
 }
 
 class _NestAppState extends ConsumerState<NestApp> {
-  // The sign-in is checked on start (`createNestClient`) and again whenever
-  // the app comes back to the foreground, so a sign-in the server no longer
-  // accepts leads to the sign-in screen.
+  // The sign-in is checked on start and again whenever the app comes back
+  // to the foreground, so a sign-in the server no longer accepts leads to
+  // the sign-in screen. The check does not rotate the refresh token.
   late final AppLifecycleListener _lifecycle;
   StreamSubscription<Map<String, String>>? _pushOpened;
 
@@ -39,6 +39,7 @@ class _NestAppState extends ConsumerState<NestApp> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _checkSignIn);
+    if (ref.read(signedInProvider)) unawaited(ref.read(signInCheckProvider)());
     // Tapped notifications open their task list or shopping list.
     final messaging = ref.read(pushMessagingProvider);
     _pushOpened = messaging.opened.listen((data) => openPushTarget(ref, data));

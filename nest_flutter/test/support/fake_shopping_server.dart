@@ -95,6 +95,9 @@ class FakeShoppingServer {
   final String locale;
   var online = true;
 
+  /// False once the server no longer accepts this device's sign-in.
+  var signedIn = true;
+
   final lists = <ShoppingList>[];
   final stores = <Store>[];
   final catalog = <CatalogItem>[];
@@ -204,6 +207,7 @@ class FakeShoppingServer {
 
   Future<Object?> call(String method, Map<String, dynamic> args) async {
     if (!online) throw const ServerpodClientNetworkException('offline');
+    if (!signedIn) throw NestException(code: NestErrorCode.notSignedIn);
     calls.add(method);
     ShoppingItem item(int id) => items.firstWhere(
       (i) => i.id == id,

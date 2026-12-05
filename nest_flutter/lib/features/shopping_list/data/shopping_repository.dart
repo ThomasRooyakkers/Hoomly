@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:nest_client/nest_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/backend/live_sync.dart' show isSignInError;
 import '../../../core/backend/nest_client.dart';
 import '../../../core/database/nest_database.dart';
 import '../domain/shopping_logic.dart';
@@ -66,12 +67,19 @@ class ShoppingRepository {
   Future<void> refresh(int householdId) async {
     if (!await flush(householdId)) return;
 
-    final (lists, stores, catalog, items) = await (
+    // Future.wait passes on the first error itself (e.g. offline); a record's
+    // `.wait` would wrap it in a ParallelWaitError, which is no Exception, so
+    // callers could not tell a network error from a refusal.
+    final results = await Future.wait<Object>([
       _client.shopping.lists(householdId),
       _client.shopping.stores(householdId),
       _client.shopping.catalog(householdId),
       _client.shopping.items(householdId),
-    ).wait;
+    ], eagerError: true);
+    final lists = results[0] as List<ShoppingList>;
+    final stores = results[1] as List<Store>;
+    final catalog = results[2] as List<CatalogItem>;
+    final items = results[3] as List<ShoppingItem>;
     await _db.transaction(() async {
       await _db.replaceRows(ShoppingKinds.list, householdId, cacheRows(lists));
       await _db.replaceRows(
@@ -166,7 +174,10 @@ class ShoppingRepository {
       if (op == null) break;
       try {
         await _send(householdId, op);
-      } on NestException {
+      } on NestException catch (error) {
+        // Not a refusal of the change: the sign-in ended. Keep it for when
+        // the same user signs in again (NEST-57).
+        if (isSignInError(error)) return false;
         // The server refused (e.g. the item was deleted meanwhile). Drop the
         // change; the refresh below restores the server's state.
         rejected = true;

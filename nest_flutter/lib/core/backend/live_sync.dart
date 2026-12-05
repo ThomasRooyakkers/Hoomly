@@ -75,7 +75,9 @@ class LiveSyncLoop<E> {
       if (_disposed) return;
       onState(LiveSyncState.live);
       _retryDelay = _firstRetryDelay;
-    } on Exception catch (error) {
+    } catch (error) {
+      // Any failure, not only exceptions: an escaping error would end the
+      // loop, and the feature would never reconnect or send its queue.
       close(error);
     }
 

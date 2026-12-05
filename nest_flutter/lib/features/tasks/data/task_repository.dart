@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:nest_client/nest_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/backend/live_sync.dart' show isSignInError;
 import '../../../core/backend/nest_client.dart';
 import '../../../core/database/nest_database.dart';
 import '../domain/task_logic.dart';
@@ -105,7 +106,10 @@ class TaskRepository {
       if (op == null) break;
       try {
         await _send(householdId, op);
-      } on NestException {
+      } on NestException catch (error) {
+        // Not a refusal of the change: the sign-in ended. Keep it for when
+        // the same user signs in again (NEST-57).
+        if (isSignInError(error)) return false;
         // The server refused (e.g. the task was deleted meanwhile). Drop the
         // change; the refresh below restores the server's state.
         rejected = true;

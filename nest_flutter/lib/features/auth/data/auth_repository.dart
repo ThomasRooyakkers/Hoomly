@@ -86,15 +86,25 @@ class AuthRepository {
   Future<bool> checkSignIn() =>
       _checking ??= _checkSignIn().whenComplete(() => _checking = null);
 
+  /// Deliberately not Serverpod's `validateAuthentication`: that forces a
+  /// token refresh, which rotates the refresh token on every start and every
+  /// return to the app. On a poor network the reply to such a refresh is
+  /// easily lost when the phone is locked again, and the next refresh then
+  /// signs the user out (NEST-52). This asks the server with the current
+  /// access token instead; it is refreshed only when it is about to expire.
   Future<bool> _checkSignIn() async {
     if (!isSignedIn) return false;
+    final bool accepted;
     try {
-      await _client.auth.validateAuthentication();
+      accepted = await _client.modules.serverpod_auth_core.status.isSignedIn();
     } on Exception {
       // Offline, timed out or a server error: keep the sign-in for now.
       return true;
     }
-    if (isSignedIn) return true;
+    if (accepted && isSignedIn) return true;
+    // The client already signs itself out when its refresh is refused;
+    // otherwise the server no longer accepts this device's access token.
+    if (isSignedIn) await _client.auth.signOutDevice();
     await signInEnded();
     return false;
   }

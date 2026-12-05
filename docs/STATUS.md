@@ -87,7 +87,11 @@ The backlog is in Jira (`docs/JIRA.md`).
   households, with an offline notice; needs a new app build and an iPhone
   check with Network Link Conditioner. NEST-57: changes not yet sent are kept
   when a sign-in ends by itself and sent when the same user signs in again
-  (both on main since 2026-12-04).
+  (both on main since 2026-12-04). Reviewed and fixed 2026-12-05: the app
+  no longer rotates the refresh token on every start and return to the
+  app, queued changes survive a `notSignedIn` refusal, and shopping
+  reconnects after an offline start; checked in the iOS simulator. Still
+  needs an app build and a real-iPhone check.
 
 Details for every item: `docs/history/STATUS-HISTORY.md`.
 

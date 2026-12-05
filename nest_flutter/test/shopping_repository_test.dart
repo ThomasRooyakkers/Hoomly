@@ -215,6 +215,33 @@ void main() {
     expect(await pending(), 0);
   });
 
+  test('a change refused because the sign-in ended stays queued '
+      '(NEST-57)', () async {
+    server.signedIn = false;
+    await repository.addItem(
+      householdId,
+      listId: list.id!,
+      catalogItem: milk,
+      name: 'Milk',
+      addedById: 7,
+    );
+    expect(await repository.flush(householdId), isFalse);
+    expect(await pending(), 1);
+
+    server.signedIn = true;
+    expect(await repository.flush(householdId), isTrue);
+    expect(server.items.single.name, 'Milk');
+    expect(await pending(), 0);
+  });
+
+  test('a refresh offline fails with the network error itself', () async {
+    server.online = false;
+    await expectLater(
+      repository.refresh(householdId),
+      throwsA(isA<ServerpodClientNetworkException>()),
+    );
+  });
+
   test('live events from other members update the cache', () async {
     final events = repository
         .serverEvents(householdId)

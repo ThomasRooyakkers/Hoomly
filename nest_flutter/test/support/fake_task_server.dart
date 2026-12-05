@@ -11,6 +11,9 @@ class FakeTaskServer {
   final int householdId;
   var online = true;
 
+  /// False once the server no longer accepts this device's sign-in.
+  var signedIn = true;
+
   final tasks = <Task>[];
   final calls = <String>[];
   final _watchers = <StreamController<TaskEvent>>[];
@@ -75,6 +78,7 @@ class FakeTaskServer {
 
   Future<Object?> call(String method, Map<String, dynamic> args) async {
     if (!online) throw const ServerpodClientNetworkException('offline');
+    if (!signedIn) throw NestException(code: NestErrorCode.notSignedIn);
     calls.add(method);
     int indexOf(int id) {
       final index = tasks.indexWhere((t) => t.id == id);
