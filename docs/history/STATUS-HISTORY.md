@@ -7,6 +7,17 @@ work is finished; search this file rather than reading it whole.
 
 ## Log
 
+**Server 0.22.0 deployed (2026-12-05): sign-in survives lost refresh
+replies.** Contains NEST-53 (refresh grace, widened the same day), NEST-54
+(a log line per refresh) and NEST-55 (90-day refresh tokens); API level 16
+unchanged, no migration. Tag `v0.22.0` (images built by the workflow), Pi
+`.env` `NEST_VERSION=0.22.0` (backup `.env.bak-*`), `deploy/deploy.sh`
+(dump `nest-pre-update-20261205-080448.sql.gz`). Verified: ping 0.22.0 /
+API 16 / push on, no errors in the server or tunnel log after the
+restart. The Git remote moved to
+`git@github.com:ThomasRooyakkers/Hoomly.git` (GitHub redirects the old
+name); `origin` now points there.
+
 **NEST-53: the refresh grace lasts until the new token is used
 (2026-12-05, server, not yet deployed).** Audit of the 2026-12-04 work
 against the Pi's logs of Wednesday 2 Dec, 08:00–11:00: Thomas (user 4) was
