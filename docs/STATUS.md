@@ -105,8 +105,9 @@ The backlog is in Jira (`docs/JIRA.md`).
 
 - **Task due reminders (NEST-60, 2026-12-05, server 0.23.0 / API 17, app 2.1.0 (5)):** server 0.23.0
   deployed 2026-12-05 (dump `nest-pre-update-20261205-100700`); iOS 2.1.0 (5)
-  uploaded to App Store Connect, version 2.1.0 saved as draft with What's New
-  EN + NL (not yet submitted); Android AAB built, release not yet created. a push for tasks due today (08:00, or 30 min
+  uploaded to App Store Connect, version 2.1.0 submitted for App Review
+  2026-12-05 (Waiting for Review; What's New EN + NL); Android AAB built, Play
+  production draft has notes filled in, bundle still to be uploaded by Thomas. a push for tasks due today (08:00, or 30 min
   before the due time) and overdue (08:00 next day) to the assignee, or the
   whole household when unassigned; new switch in Settings. Migration
   `20261205084746909` is additive. Server tests (536) and app tests (303) pass.
