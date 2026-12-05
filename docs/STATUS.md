@@ -93,6 +93,18 @@ The backlog is in Jira (`docs/JIRA.md`).
   reconnects after an offline start; checked in the iOS simulator. Still
   needs an app build and a real-iPhone check.
 
+- **Phone calendar (NEST-59, 2026-12-05, app only, uncommitted, needs a
+  build):** the fifth tab is now More (Calendar, Watchlist, Settings); a
+  Calendar screen, a "Today" card on the dashboard, busy evenings in the
+  meal plan and "Add to calendar" on meals and tasks, all from the phone's
+  own calendar. Checked on the iOS simulator; not on Android or a real phone.
+
+- **Task due reminders (NEST-60, 2026-12-05, server 0.23.0 / API 17, app; not yet
+  deployed or in a build):** a push for tasks due today (08:00, or 30 min
+  before the due time) and overdue (08:00 next day) to the assignee, or the
+  whole household when unassigned; new switch in Settings. Migration
+  `20261205084746909` is additive. Server tests (536) and app tests (303) pass.
+
 Details for every item: `docs/history/STATUS-HISTORY.md`.
 
 ## Next

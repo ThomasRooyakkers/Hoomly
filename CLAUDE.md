@@ -14,7 +14,11 @@ Nest is a private, bilingual (English + Dutch) family app for iOS and Android, b
 
 **Version 2.0** (decided 2026-11-23) adds a dark theme (NEST-46) and push notifications (NEST-30) for two events only: someone assigns you a task, and someone adds items to a shopping list you share. Push goes through Firebase Cloud Messaging (FCM, which also delivers to iOS) and is sent only by a server whose host has configured the app publisher's Firebase key; in practice only Thomas's server, because Apple and Google accept pushes for the official app from its publisher only. Other servers work normally without push (no relay for now).
 
-**Out of scope:** other notifications (reminders, due dates, daily summary; the other exception, decided 2026-11-04, is alert emails about server problems to the server's own super-admin), expenses, notes, calendar, general file storage, recipe import from websites, sending a whole week's meal plan to the shopping list, paid subscriptions.
+**Task due reminders (decided 2026-12-05):** a third push event, for tasks that are due today or overdue: sent to the assignee, or to every household member when nobody is assigned, at 08:00 on the due day (30 minutes before the due time for a task with a time) and at 08:00 the next day if the task is still open; at most two per task and due day, with its own switch in Settings → Notifications (server API level 17, additive migration). Task days and times have no time zone, so the server reads them on its own clock (`TZ`).
+
+**Phone calendar (decided 2026-12-05):** the app reads the phone's own calendars, on the device only, to show today's appointments on the dashboard and to mark busy evenings in the meal plan, has a Calendar screen to browse them, and opens the phone's own add-event screen (prefilled) for a meal or task. Hoomly has no calendar of its own, stores no events and sends nothing to the server (no server change); the iCal feed in `docs/proposals/calendar-integration.md` is not part of this. The fifth tab is **More** (Calendar, Watchlist, Settings), so the bar stays at five tabs.
+
+**Out of scope:** other notifications (a daily summary, reminders other than task due dates; the other exception, decided 2026-11-04, is alert emails about server problems to the server's own super-admin), expenses, notes, a calendar of Hoomly's own (household events), general file storage, recipe import from websites, sending a whole week's meal plan to the shopping list, paid subscriptions.
 
 **Production:** Thomas's server runs on a Raspberry Pi at home with Docker Compose, reachable through a Cloudflare Tunnel at `nest.g3cko.be` (the address users type in the app; serves a short page pointing to the app, the privacy policy and the config the app uses to find the API), `nest-api.g3cko.be` (API) and, later, `nest-admin.g3cko.be` (admin portal, behind Cloudflare Access). Other hosts use the same image and Compose file with their own domain, either behind a Cloudflare Tunnel or their own HTTPS proxy.
 
@@ -62,6 +66,7 @@ Nest is a private, bilingual (English + Dutch) family app for iOS and Android, b
 | Film data (later) | TMDB API, called from the server only. Fake service with fixtures in development |
 | Backups (later) | `pg_dump` + restic to an NFS share and to OneDrive (via rclone) |
 | Mail | Resend (HTTPS API) when a key is configured; codes in the server log otherwise |
+| Phone calendar | `device_calendar_plus` (EventKit / CalendarContract): read the phone's calendars and open its native add-event screen; on the device only (added 2026-12-05) |
 | Push (2.0) | `firebase_core` + `firebase_messaging` in the app; the server calls the FCM HTTP v1 API with a service account (`dart_jsonwebtoken` signs its token) when `fcmServiceAccount` is configured; pushes are written to the server log otherwise |
 | Admin portal | Flutter web app in the same repo |
 | Self-hosting | Multi-arch (arm64 + amd64) server image with the admin portal and a small static site built in, Docker Compose file, hosting guide |
@@ -100,7 +105,7 @@ nest/
         household/     # active household, feature toggles
         server/        # chosen server address, compatibility check
       features/
-        auth/ dashboard/ shopping_list/ recipes/ meal_planning/ tasks/ watchlist/ settings/
+        auth/ dashboard/ shopping_list/ recipes/ meal_planning/ tasks/ watchlist/ calendar/ settings/
           data/          # repository + remote/local data sources
           presentation/  # screens, widgets, providers
     test/

@@ -7,6 +7,68 @@ work is finished; search this file rather than reading it whole.
 
 ## Log
 
+**Task due reminders (NEST-60, 2026-12-05, server 0.23.0, API level 17, app; not
+yet deployed).** Thomas asked for pushes when tasks are about to expire or
+have expired (until now only assignments pushed). Decided with him: a third
+push event; due-day morning plus overdue next morning; assignee, or everyone
+when unassigned.
+- *Server*: `TaskReminders` (`services/task_reminders.dart`) runs once a
+  minute from `server.dart` (future calls stay off, like `AdminAlerts`),
+  looks at open tasks due yesterday or today in active households and sends
+  `due` (08:00 on the day; 30 min before `dueMinutes`; not after it) or
+  `overdue` (from 08:00 the next day). Recorded in the new server-only table
+  `task_reminder` (unique per task, kind and due day/time key), so it goes out
+  once across restarts; a changed due day/time gets a new key. A task made
+  after its reminder time gets none (no ping for a task created for today or
+  already overdue). Pushes use `PushNotifications.taskDue`, the existing
+  sender, per-user switch (`NotificationPreference.taskDue`, default on) and
+  language; data `type=task` so a tap opens the task list. Days and times are
+  read on the server's `TZ` clock (same as holiday dates).
+- *API 17*: `NotificationSettings.taskDue` (default true, so an older app
+  that saves its two switches leaves it on); migration `20261205084746909`
+  adds the column and the table, additive.
+- *App*: third switch "Tasks due or overdue" (hidden below API 17).
+- Tests: 9 server integration tests plus rule unit tests (times, once only,
+  assignee/unassigned, switch, Dutch, done, suspended, moved due time);
+  2 app tests. Not yet: a real device receiving one (Thomas, after deploy).
+- Note: the first deploy sends the due-today reminder at once for open tasks
+  due today whose time has come, and the overdue one for tasks due yesterday
+  if it is after 08:00.
+
+**Phone calendar (NEST-59, 2026-12-05, app only, not yet in a build).** Thomas
+decided to bring the phone's calendar into the app (Part B of
+`docs/proposals/calendar-integration.md`; Part A, the iCal feed, stays a
+proposal). Decisions: read-only on the device and nothing sent to the server;
+the fifth tab becomes **More** (Calendar, Watchlist, Settings) instead of a
+sixth tab; one new dependency, `device_calendar_plus` 0.12 (maintained, reads
+calendars and opens the native add-event screen; `device_calendar` was
+unmaintained since 2024 and `add_2_calendar` is not needed).
+- *More tab* (`features/more`): routes `/more`, `/more/watch` (+ `search`),
+  `/more/calendar`; the watchlist gets a back button.
+- *Calendar* (`features/calendar`): `CalendarGateway` (real = plugin, fake in
+  tests), permission state (asked only when the user presses Allow), chosen
+  calendars kept in the device key-value table, events per visible month,
+  refresh on resume and pull. Month grid Monday first; day agenda; calendar
+  picker; add event opens the system screen.
+- *Meal plan*: a day with a timed appointment overlapping 17:00-20:00 shows
+  "Busy evening: title time" (tap: that evening's list) and a rose mark on the
+  week strip. *Dashboard*: "Today in your calendar" (up to three not yet over;
+  an invitation before access; hidden after a refusal).
+- *Add to calendar* in the meal sheet (slot time 08:00 / 12:30 / 18:00, one
+  hour, prep note as notes) and the task sheet (due time 30 min, or all day).
+- Platform: iOS `NSCalendarsFullAccessUsageDescription` and
+  `NSCalendarsUsageDescription` (English and Dutch strings), Android
+  `READ_CALENDAR`. The store data-safety/privacy answers must say calendar data
+  stays on the device (Thomas, before the next release; privacy policy too).
+- Tests: logic unit tests and `calendar_screen_test.dart` (More, permission
+  flow, denied, add, open, Dutch large text, dashboard, meal plan); the
+  watchlist tests now go through More. 299 app tests pass. Checked in the iOS
+  simulator (permission prompt, month grid, native New Event screen, dashboard
+  card). Not checked on Android or a real phone; the simulator showed the
+  new-event time in its own zone (Dart follows the Mac's), a simulator quirk.
+- Fixed on the way: a corrupted Firebase Swift package cache in
+  `build/ios/SourcePackages` (build output) was cleared.
+
 **NEST-52 app review: three fixes (2026-12-05, app, not yet in a
 build).** Review of NEST-56/57 found:
 1. *The app rotated the refresh token on every start and every return to
